@@ -1,0 +1,87 @@
+{
+  "charter_id": "SYNTHETIC_enterprise",
+  "metric_set_sha256": "7db203ee4ea0f702bd3db9f4916ea234fa5521e1c993005acfa7d55ecebaa140",
+  "primary_metric": "M4_exec_meetings",
+  "ci_level": 0.9,
+  "read_on_day": null,
+  "extensions_used": 0,
+  "metrics": [
+    {
+      "metric_id": "M4_exec_meetings",
+      "name": "Executive meeting held",
+      "treated_mean": null,
+      "control_mean": null,
+      "relative_lift": null,
+      "ci_low": null,
+      "ci_high": null,
+      "n_treated": null,
+      "n_control": null
+    },
+    {
+      "metric_id": "M5_opp_created_or_advanced",
+      "name": "Opportunity created or stage advanced",
+      "treated_mean": null,
+      "control_mean": null,
+      "relative_lift": null,
+      "ci_low": null,
+      "ci_high": null,
+      "n_treated": null,
+      "n_control": null
+    },
+    {
+      "metric_id": "M6_deals_won_new_pipeline",
+      "name": "Deal won (new pipeline)",
+      "treated_mean": null,
+      "control_mean": null,
+      "relative_lift": null,
+      "ci_low": null,
+      "ci_high": null,
+      "n_treated": null,
+      "n_control": null
+    }
+  ],
+  "adoption": [
+    {
+      "metric_id": "M1_workflow_runs",
+      "name": "Workflow run",
+      "treated_total": null,
+      "per_treated_account": null
+    },
+    {
+      "metric_id": "M2_evidence_opened",
+      "name": "Evidence opened",
+      "treated_total": null,
+      "per_treated_account": null
+    },
+    {
+      "metric_id": "M3_used_with_customer",
+      "name": "Used with the customer",
+      "treated_total": null,
+      "per_treated_account": null
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "G1_seller_hours",
+      "observed": null
+    },
+    {
+      "id": "G2_wrong_fact_rate",
+      "observed": null
+    }
+  ],
+  "kill_criteria": [
+    {
+      "id": "K1_wrong_fact_spike",
+      "observed": null
+    },
+    {
+      "id": "K2_control_contamination",
+      "observed": null
+    },
+    {
+      "id": "K3_control_drift",
+      "observed": null
+    }
+  ]
+}

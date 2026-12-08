@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Proof-of-value charter: SYNTHETIC_enterprise</title>
+<style>
+:root {
+  --surface: #ffffff;
+  --plane: #f6f6f6;
+  --ink: #191919;
+  --ink-secondary: #545454;
+  --grid: #e7e7e7;
+  --axis: #a3a3a3;
+  --series: #2370cd;
+  --series-wash: #dbe9fb;
+  --reference: #191919;
+  --focus: #0f4a96;
+  --chip-synthetic: #fff1db;
+  --chip-assumption: #eef3fb;
+  --chip-measured: #e8f5ea;
+  --chip-neutral: #f0f0f0;
+  --border: #c8c8c8;
+}
+/* Charter and readout styles. Screen: a readable page. Print: page 1 fits one sheet. */
+
+.charter {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.charter h1 {
+  font-size: 20px;
+  margin: 8px 0 4px;
+}
+.charter h2 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+.charter .lede {
+  margin: 0 0 8px;
+  color: var(--ink-secondary);
+}
+.charter code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.charter .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.charter .chip {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.charter .chip-synthetic {
+  background: var(--chip-synthetic);
+}
+.charter .chip-assumption {
+  background: var(--chip-assumption);
+}
+.charter .chip-measured {
+  background: var(--chip-measured);
+}
+.charter .chip-neutral {
+  background: var(--chip-neutral);
+}
+.charter table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 4px 0;
+}
+.charter table.facts td {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+.charter .k {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+  margin: 4px 0 0;
+}
+.charter table.grid th,
+.charter table.grid td {
+  border: 1px solid var(--border);
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+.charter table.grid th {
+  background: var(--plane);
+  font-weight: 600;
+}
+.charter td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.charter td.chosen,
+.charter tr.chosen td {
+  font-weight: 700;
+}
+.charter td.blank {
+  min-width: 56px;
+  height: 18px;
+}
+.charter .note,
+.charter .foot {
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+.charter .summary {
+  margin: 4px 0;
+}
+.charter .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 16px;
+}
+.charter figure {
+  margin: 0;
+}
+.charter figcaption {
+  font-size: 12px;
+}
+.charter ul {
+  margin: 2px 0 4px;
+  padding-left: 18px;
+}
+.charter ul.small {
+  font-size: 11.5px;
+}
+.charter .sigs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 22px;
+}
+.charter .sig .line {
+  border-bottom: 1px solid var(--ink);
+  min-height: 22px;
+}
+.charter .sig .role {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+.charter .decision {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.charter .foot {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.charter .annex {
+  margin-top: 28px;
+}
+
+@page {
+  size: letter;
+  margin: 0.4in;
+}
+
+@media print {
+  .charter {
+    max-width: none;
+    padding: 0;
+    font-size: 8.4px;
+    line-height: 1.22;
+  }
+  .charter h1 {
+    font-size: 13px;
+    margin: 4px 0 2px;
+  }
+  .charter h2 {
+    font-size: 9.5px;
+    margin: 6px 0 3px;
+  }
+  .charter .chip {
+    font-size: 7.5px;
+  }
+  .charter .k {
+    font-size: 7px;
+  }
+  .charter table.grid th,
+  .charter table.grid td,
+  .charter table.facts td {
+    padding: 1px 3px;
+  }
+  .charter .note,
+  .charter .foot,
+  .charter ul.small,
+  .charter figcaption,
+  .charter .sig .role {
+    font-size: 7.5px;
+  }
+  .charter .sigs {
+    margin-top: 14px;
+  }
+  .charter svg.chart {
+    width: 240px;
+    height: auto;
+  }
+  .charter .page {
+    break-after: page;
+  }
+  .charter .page:last-child {
+    break-after: auto;
+  }
+  .charter .annex {
+    margin-top: 0;
+  }
+  .charter tr,
+  .charter li {
+    break-inside: avoid;
+  }
+}
+
+</style>
+</head>
+<body>
+<article class="charter">
+<section class="page page-1" aria-label="Charter, page 1">
+<div class="chips"><span class="chip chip-neutral">DRAFT v0.1</span><span class="chip chip-synthetic">SYNTHETIC scenario</span><span class="chip chip-assumption">ASSUMPTION inputs</span><span class="chip chip-measured">MEASURED: power and MDE, seed 20270315, 2,000 runs</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
+<h1>Proof-of-value charter: Pre-meeting account brief (v1.0)</h1>
+<p class="lede">SYNTHETIC enterprise team: 800 accounts, 25 sellers. This page fixes, before day 0, what the proof will be judged on, by whom, and which result means stop.</p>
+<table class="facts"><tr>
+<td><span class="k">Accounts</span> 800</td>
+<td><span class="k">Sellers</span> 25</td>
+<td><span class="k">Window</span> 2027-03-15 to 2027-06-12 (90 days)</td>
+<td><span class="k">Readout</span> 2027-06-13</td>
+<td><span class="k">Design</span> Account randomization within seller</td>
+<td><span class="k">Primary metric</span> <code>M4_exec_meetings</code></td>
+</tr></table>
+<h2>1. The ladder: what can move by day 90, and what only later</h2>
+<table class="grid ladder">
+<thead><tr><th>Rung</th><th>Metric id</th><th>Window</th><th>Source of truth</th><th>Pre-agreed conversion to next rung</th><th>Projected revenue per unit</th><th>Readable by day 90</th></tr></thead>
+<tbody>
+<tr><td>1. Workflow run</td><td><code>M1_workflow_runs</code></td><td>days 1 to 90</td><td>Workflow run log (one event per completed run).</td><td class="n">0.60</td><td class="n">USD 713</td><td>Adoption only: no control comparison</td></tr>
+<tr><td>2. Evidence opened</td><td><code>M2_evidence_opened</code></td><td>days 1 to 90</td><td>Workflow event log (evidence-open event).</td><td class="n">0.40</td><td class="n">USD 1,188</td><td>Adoption only: no control comparison</td></tr>
+<tr><td>3. Used with the customer</td><td><code>M3_used_with_customer</code></td><td>days 1 to 90</td><td>CRM activity record (meeting or task) carrying the workflow tag.</td><td class="n">0.25</td><td class="n">USD 2,970</td><td>Adoption only: no control comparison</td></tr>
+<tr><td>4. Executive meeting held</td><td><code>M4_exec_meetings</code></td><td>days 1 to 90</td><td>CRM meeting record with attendee title, status held.</td><td class="n">0.30</td><td class="n">USD 11,880</td><td>Yes: MDE +28%</td></tr>
+<tr><td>5. Opportunity created or stage advanced</td><td><code>M5_opp_created_or_advanced</code></td><td>days 1 to 90</td><td>CRM opportunity created date and opportunity stage history.</td><td class="n">0.22</td><td class="n">USD 39,600</td><td>Measured, underpowered: MDE +27%</td></tr>
+<tr><td>6. Deal won (new pipeline)</td><td><code>M6_deals_won_new_pipeline</code></td><td>opened days 1 to 90</td><td>CRM opportunity won flag, close date, and created date.</td><td class="n">n/a</td><td class="n">USD 180,000</td><td>No: not detectable within 24 months</td></tr>
+</tbody></table>
+<p class="note">Revenue on this page is projected through the pre-agreed conversions, never realized. Day-90 revenue is labeled projected.</p>
+<h2>2. Power at the day-90 readout (minimum detectable lift, 80% power, two-sided alpha 0.05)</h2>
+<table class="grid mde">
+<thead><tr><th>Metric</th><th>Baseline per account</th><th>Hypothesized lift</th><th>Within seller</th><th>Seller clusters</th><th>Stepped rollout</th></tr></thead>
+<tbody>
+<tr><td><code>M4_exec_meetings</code> (primary)</td><td class="n">0.90</td><td class="n">+30%</td><td class="n chosen">+28%</td><td class="n">+54%</td><td class="n">+46%</td></tr>
+<tr><td><code>M5_opp_created_or_advanced</code></td><td class="n">35.0%</td><td class="n">+15%</td><td class="n chosen">+27%</td><td class="n">+54%</td><td class="n">+63%</td></tr>
+<tr><td><code>M6_deals_won_new_pipeline</code></td><td class="n">0.0027</td><td class="n">+14%</td><td class="n chosen">not detectable (above +300%)</td><td class="n">not detectable (above +300%)</td><td class="n">n/a</td></tr>
+</tbody></table>
+<p class="summary"><strong>Detectable at 80% power by day 90</strong> (Account randomization within seller): Executive meeting held (M4_exec_meetings, MDE +28%). <strong>Measured but underpowered:</strong> Opportunity created or stage advanced (M5_opp_created_or_advanced, MDE +27%). <strong>Later:</strong> win rate on new pipeline (M6_deals_won_new_pipeline): the hypothesized +14% is not detectable within 24 months; by month 12 the smallest detectable win lift is +100%.</p>
+<div class="two-col">
+<div class="col">
+<h2>3. Why a control: the null-effect panel</h2>
+<figure><svg class="chart" role="img" aria-label="SYNTHETIC: naive touched vs untouched lift when the true effect is 0: pending import" viewBox="0 0 320 112" width="320" height="112" xmlns="http://www.w3.org/2000/svg">
+<title>SYNTHETIC: naive touched vs untouched lift when the true effect is 0: pending import</title>
+<line x1="16" y1="86" x2="304" y2="86" stroke="var(--axis, #a3a3a3)" stroke-width="1"/>
+<line x1="102.39999999999999" y1="14" x2="102.39999999999999" y2="86" stroke="var(--reference, #191919)" stroke-width="1"/>
+<text x="106.39999999999999" y="22" font-size="10" fill="var(--ink-secondary, #545454)">true effect 0</text>
+<text x="116.39999999999999" y="62" font-size="12" fill="var(--ink, #191919)">pending import</text>
+<text x="102.39999999999999" y="102" font-size="10" text-anchor="middle" fill="var(--ink-secondary, #545454)">0%</text>
+</svg><figcaption>When the tool does nothing, touched versus untouched still reports a lift of <strong>pending import</strong>. The SYNTHETIC generator output has not been imported yet.</figcaption></figure>
+</div>
+<div class="col">
+<h2>4. Decision rule, written before day 0</h2>
+<ul class="rule">
+<li><strong>Convert</strong> if <code>M4_exec_meetings</code> lift is at least +10% and the lower bound of the 90% interval is above 0, with no guardrail breached.</li>
+<li><strong>Extend</strong> 60 days (at most 1 time) if the lift is at least +5% but the Convert bar is not met, or a guardrail is breached.</li>
+<li><strong>Stop</strong> otherwise, and at once if any kill criterion is met.</li>
+</ul>
+<p class="k">Guardrails</p><ul class="small"><li><code>G1_seller_hours</code> Seller hours in the workflow: at most 2 hours per seller per week. Source: Workflow session log, checked against a two-question weekly seller pulse.</li><li><code>G2_wrong_fact_rate</code> Wrong-fact rate: at most 0.03 share of reviewed outputs. Source: The weekly quality line (sampled outputs, confirmed by a reviewer).</li></ul>
+<p class="k">Kill criteria</p><ul class="small"><li><code>K1_wrong_fact_spike</code> Wrong-fact rate above the threshold in two consecutive weekly readings. Stop if above 0.05 (share of reviewed outputs).</li><li><code>K2_control_contamination</code> Share of control accounts with any workflow run (assignment broken). Stop if above 0.05 (share of control accounts).</li><li><code>K3_control_drift</code> Control-account executive meetings per account, change against the same accounts over the prior 90 days (spillover diagnostic). Stop if the absolute value is above 0.2 (relative change).</li></ul>
+</div>
+</div>
+<h2>5. Signatures</h2>
+<div class="sigs">
+<div class="sig"><div class="line">&nbsp;</div><div class="role">CRO: name, signature, date</div></div>
+<div class="sig"><div class="line">&nbsp;</div><div class="role">CFO: name, signature, date</div></div>
+<div class="sig"><div class="line">&nbsp;</div><div class="role">Vendor proof lead: name, signature, date</div></div>
+</div>
+<footer class="foot">Charter <code>SYNTHETIC_enterprise</code>. Metric-set fingerprint <code>7db203ee4ea0f702</code> (the day-90 readout must carry the same). Power and MDE are MEASURED by `npm run results`; the seed is above and the git SHA is in RESULTS.md. proof-charter 0.1.0. NOT A CLAIM: nothing here describes any vendor's product, data, terms, or methods.</footer>
+</section>
+<section class="page annex" aria-label="Charter annex">
+<h2>Annex A. Inputs (all ASSUMPTION, SYNTHETIC scenario)</h2>
+<p>A SYNTHETIC enterprise sales team with 800 named accounts and 25 sellers. The customer&#39;s fiscal year starts in February, and the proof is planned to start in mid-March, so the window straddles a quarter end. Sellers without the tool are acceptable for part of the window, so all three designs compete.</p>
+<table class="grid"><tbody>
+<tr><th>Baseline funnel</th><td>0.35 opportunities per account per quarter; win rate 22%; average deal USD 180,000; median cycle 6.0 months (lognormal, log sd 0.65)</td></tr>
+<tr><th>Population</th><td>800 accounts, 25 sellers; segments Enterprise 40%, Upper mid-market 60%</td></tr>
+<tr><th>Clustering</th><td>Seller ICC 0.050; spillover risk rated medium; sellers without the tool acceptable</td></tr>
+</tbody></table>
+<p>Every field was set in the scenario file; none came from the defaults.</p>
+<h2>Annex B. Velocity decomposition and the window check</h2>
+<p>Velocity = opportunities x win rate x deal size / cycle length. Ratio target to baseline: <strong>1.1364</strong>. A lever is tagged observable when at least 50% of the deals it needs close inside the window, partly observable from 10%, otherwise not observable.</p>
+<table class="grid"><thead><tr><th>Lever</th><th>Baseline</th><th>Target</th><th>Factor</th><th>Share of change</th><th>Inside 90 days</th><th>Why</th></tr></thead><tbody>
+<tr><td>Opportunities</td><td class="n">0.35</td><td class="n">0.35</td><td class="n">1.0000</td><td class="n">0%</td><td>observable</td><td>Opportunity creation is counted as it happens, inside the window.</td></tr>
+<tr><td>Win rate</td><td class="n">22.0%</td><td class="n">25.0%</td><td class="n">1.1364</td><td class="n">100%</td><td>not observable</td><td>Needs closed deals: 3.5% of deals opened in the window close inside it.</td></tr>
+<tr><td>Deal size</td><td class="n">USD 180,000</td><td class="n">USD 180,000</td><td class="n">1.0000</td><td class="n">0%</td><td>not observable</td><td>Realized size needs closed deals (3.5% close inside the window); amounts on new opportunities are projections.</td></tr>
+<tr><td>Cycle length (inverted)</td><td class="n">6.0 months</td><td class="n">6.0 months</td><td class="n">1.0000</td><td class="n">0%</td><td>partly observable</td><td>A median is readable only if half of the deals have closed: a deal opened on day 1 closes by the last day with probability 13.8%.</td></tr>
+</tbody></table>
+<table class="grid"><thead><tr><th>Cycle</th><th>Median months</th><th>Opened day 1, closes by day 90</th><th>Opened in window, closes in it</th><th>In flight on day 0, closes in window</th><th>Window closes from day-0 pipeline</th></tr></thead><tbody>
+<tr><td>Baseline</td><td class="n">6.0</td><td class="n">13.8%</td><td class="n">3.5%</td><td class="n">38.5%</td><td class="n">96.5%</td></tr>
+
+</tbody></table>
+<p class="note">Lognormal cycle model with constant arrivals (ASSUMPTION). Closed revenue inside the window comes mostly from deals already in flight on day 0, which the workflow touched for at most part of their life.</p>
+<h2>Annex C. Design choice and spillover</h2>
+<table class="grid"><thead><tr><th>Design</th><th>How it works</th><th>Every seller equipped</th><th>Account-days without the tool</th><th>Control gets the tool</th><th>MDE, primary metric</th><th>At the hypothesized lift</th><th>Spillover exposure</th></tr></thead><tbody>
+<tr class="chosen"><td>Account randomization within seller</td><td>Every seller keeps the tool on half of their accounts, chosen at random within the seller.</td><td>yes</td><td class="n">50%</td><td>after the readout</td><td class="n">+28%</td><td>detects the hypothesized lift</td><td>Both biases act at full strength, because the same seller works both arms. The diagnostic is mandatory.</td></tr>
+<tr><td>Seller clusters</td><td>Half of the sellers, chosen at random, get the tool on all of their accounts.</td><td>no</td><td class="n">50%</td><td>after the readout</td><td class="n">+54%</td><td>does not</td><td>Shifted attention cannot cross arms, because each seller has one arm. Shared knowledge between sellers remains and biases toward zero.</td></tr>
+<tr><td>Stepped rollout across sellers</td><td>Sellers are split at random into 4 equal groups. A new group gets the tool every 30 days; the last group starts in month 4, after the readout.</td><td>no</td><td class="n">50%</td><td>month 4</td><td class="n">+46%</td><td>does not</td><td>As for seller clusters inside each period. Later groups also see the tool used by earlier groups, which biases toward zero.</td></tr>
+</tbody></table>
+<ul><li>Randomizing within seller detects the hypothesized lift and keeps every seller equipped.</li><li>Spillover is watched through the control-drift kill criterion.</li></ul>
+<p>Spillover runs both ways. Shared knowledge: sellers reuse what the tool showed them on treated accounts when they work their control accounts, and peers pass it on. Control accounts improve too, so the measured lift is biased toward zero. Shifted attention: sellers spend more time on treated accounts because the tool makes them easier to work, and less on control accounts. Control accounts get worse, so the measured lift is biased upward. Diagnostic: compare control-account activity during the window with the same accounts over the prior 90 days. A rise points to shared knowledge; a fall points to shifted attention.</p>
+<h2>Annex D. Fiscal-calendar check</h2>
+<p>Fiscal year starts in month 2. Quarter ends inside the window: 2027-04-30 (day 47).</p>
+<ul><li>The window straddles a quarter end (2027-04-30, day 47). Stage movement before a quarter end is inflated by pull-forward and depressed after it.</li><li>Starting on 2027-05-01 keeps every quarter end out of the window.</li><li>14 of 90 window days sit in a 14-day pull-forward zone. Randomization shares the zone across arms; a comparison against a pre-period does not, so stage-movement rungs are read against the control arm only.</li></ul>
+<h2>Annex E. Assignment</h2>
+<p>The assignment file is generated on the live page from the customer's account list, in the browser, with a recorded seed. Within-seller randomization splits each seller's accounts in half (optionally within segment); seller clusters split sellers; the stepped rollout deals sellers into 4 groups. Rows are sorted by account id inside each stratum before the seeded shuffle, so row order never changes the result. The balance table compares pre-period pipeline (standardized mean difference flagged above 0.1) and segment shares (flagged above 10 percentage points). The file's assignment id and input sha256 go into freeze item F3.</p>
+<h2>Annex F. Day-0 freeze checklist</h2>
+<table class="grid freeze"><thead><tr><th>Item</th><th>What is frozen</th><th>How</th><th>Owner</th><th>sha256 or initials</th></tr></thead><tbody>
+<tr><td><code>F1_open_opportunities</code></td><td>Every open opportunity on the target accounts at the end of 2027-03-14: id, account, stage, amount, close date, probability, forecast category, created date, owner.</td><td>CRM export, stored by both parties with its sha256 written on this page.</td><td>Customer RevOps</td><td class="blank"></td></tr>
+<tr><td><code>F2_stage_history</code></td><td>The stage-history records for those opportunities up to day 0 (stage, amount, close date, probability, forecast category, with timestamps).</td><td>Export the opportunity history object now. A history record exists only when one of those fields changed, and standard history retention is limited, so it is not reconstructable later.</td><td>Customer RevOps</td><td class="blank"></td></tr>
+<tr><td><code>F3_assignment</code></td><td>The assignment file: account, seller, segment, arm, start day, seed, assignment id, input sha256.</td><td>Generated on the live page from the account list; both parties keep the file and its sha256.</td><td>Vendor proof lead</td><td class="blank"></td></tr>
+<tr><td><code>F4_roster</code></td><td>Seller roster and the account-to-seller map on day 0.</td><td>Any territory change during the proof is logged with its date; reassigned accounts keep their original arm.</td><td>Customer sales operations</td><td class="blank"></td></tr>
+<tr><td><code>F5_pre_period</code></td><td>Pre-period values of every compared metric, 2026-12-15 to 2027-03-14, for the same accounts.</td><td>Same queries as the readout, run on day 0; results and query text hashed.</td><td>Customer RevOps</td><td class="blank"></td></tr>
+<tr><td><code>F6_definitions</code></td><td>Metric ids, definitions, sources of truth, windows, and the decision rule on this charter.</td><td>The metric-set fingerprint on this page; the readout must carry the same fingerprint.</td><td>Both signatories</td><td class="blank"></td></tr>
+<tr><td><code>F7_conversions</code></td><td>The pre-agreed conversion of each rung to the next, with the history window and query used.</td><td>Computed from the customer&#39;s trailing four quarters and written into the ladder before day 0.</td><td>Customer finance</td><td class="blank"></td></tr>
+<tr><td><code>F8_calendar</code></td><td>Fiscal calendar and quarter-end dates covering the window and the readout.</td><td>Copied from the finance calendar; the fiscal-calendar check on this page uses it.</td><td>Customer finance</td><td class="blank"></td></tr>
+<tr><td><code>F9_workflow_version</code></td><td>The workflow under test (Pre-meeting account brief, v1.0) and its release notes.</td><td>Any change during the proof is logged with its date and goes through the guardrails.</td><td>Vendor proof lead</td><td class="blank"></td></tr>
+</tbody></table>
+<h2>Annex G. Method and limits</h2>
+<p>Power and MDE come from seeded simulation (seed 20270315, 2,000 runs per evaluation, common random numbers across effect sizes, MDE found by bisection to one percentage point). Accounts are nested in sellers with a seller-level random effect (ICC 0.050); counts carry account-level overdispersion where the ladder sets it. Each design is analyzed as it would be at readout: a stratified difference in means within seller, a t test on seller means for clusters (df = sellers minus 2), and two-way fixed effects on seller-period means for the stepped rollout.</p>
+<p>Closed-form power fails here for three reasons: with 25 sellers the cluster test has few degrees of freedom; the design-effect shortcut assumes many equal clusters; and the stratified and stepped analyses have no simple formula. The reference column (accounts randomized, no clustering) has a closed form, and the simulation agrees with it:</p>
+<table class="grid"><thead><tr><th>Metric</th><th>Outcome</th><th>Simulated MDE</th><th>Closed-form MDE</th><th>Simulated power at the hypothesized lift</th></tr></thead><tbody>
+<tr><td><code>M4_exec_meetings</code></td><td>count</td><td class="n">+28%</td><td class="n">+27%</td><td class="n">86.2%</td></tr>
+<tr><td><code>M5_opp_created_or_advanced</code></td><td>binary</td><td class="n">+28%</td><td class="n">+28%</td><td class="n">33.4%</td></tr>
+<tr><td><code>M6_deals_won_new_pipeline</code></td><td>count</td><td class="n">not detectable (above +300%)</td><td class="n">not detectable (above +300%)</td><td class="n">1.7%</td></tr>
+</tbody></table>
+<p>New-pipeline wins: earliest readout month with 80% power at the hypothesized win-rate lift.</p>
+<table class="grid"><thead><tr><th>Metric</th><th>Design</th><th>Hypothesized lift</th><th>Earliest month</th><th>Power then (or at the last month)</th><th>Wins per account by then</th><th>MDE if read at month 12</th></tr></thead><tbody>
+<tr><td><code>M6_deals_won_new_pipeline</code></td><td>Account randomization within seller</td><td class="n">+14%</td><td class="n">none within 24 months</td><td class="n">7.5%</td><td class="n">0.0743</td><td class="n">+100%</td></tr>
+<tr><td><code>M6_deals_won_new_pipeline</code></td><td>Seller clusters</td><td class="n">+14%</td><td class="n">none within 24 months</td><td class="n">4.9%</td><td class="n">0.0743</td><td class="n">not detectable (above +300%)</td></tr>
+</tbody></table>
+<p><strong>Known biases.</strong> Spillover (both directions, above). Hawthorne effects: sellers who know they are in a proof work differently in both arms, and treated sellers also know they are watched. Quarter-end pull-forward (Annex D). Outputs depend entirely on the inputs; every input is an ASSUMPTION until the customer's own history replaces it.</p>
+<p class="note">Labels: MEASURED (produced by <code>npm run results</code>, with seed and git SHA in RESULTS.md); SYNTHETIC (generated data or a result on generated data); ASSUMPTION (a parameter set by the user or a documented default); ILLUSTRATIVE (example output, not a performance claim); DRAFT v0.1 (this charter format is a first draft: both sides review it before anyone signs); NOT A CLAIM (nothing here describes any vendor's product, data, terms, or methods).</p>
+</section>
+</article>
+</body>
+</html>

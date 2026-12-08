@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Day-90 readout: velocity_example</title>
+<style>
+:root {
+  --surface: #ffffff;
+  --plane: #f6f6f6;
+  --ink: #191919;
+  --ink-secondary: #545454;
+  --grid: #e7e7e7;
+  --axis: #a3a3a3;
+  --series: #2370cd;
+  --series-wash: #dbe9fb;
+  --reference: #191919;
+  --focus: #0f4a96;
+  --chip-synthetic: #fff1db;
+  --chip-assumption: #eef3fb;
+  --chip-measured: #e8f5ea;
+  --chip-neutral: #f0f0f0;
+  --border: #c8c8c8;
+}
+/* Charter and readout styles. Screen: a readable page. Print: page 1 fits one sheet. */
+
+.charter {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.charter h1 {
+  font-size: 20px;
+  margin: 8px 0 4px;
+}
+.charter h2 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+.charter .lede {
+  margin: 0 0 8px;
+  color: var(--ink-secondary);
+}
+.charter code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.charter .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.charter .chip {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.charter .chip-synthetic {
+  background: var(--chip-synthetic);
+}
+.charter .chip-assumption {
+  background: var(--chip-assumption);
+}
+.charter .chip-measured {
+  background: var(--chip-measured);
+}
+.charter .chip-neutral {
+  background: var(--chip-neutral);
+}
+.charter table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 4px 0;
+}
+.charter table.facts td {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+.charter .k {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+  margin: 4px 0 0;
+}
+.charter table.grid th,
+.charter table.grid td {
+  border: 1px solid var(--border);
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+.charter table.grid th {
+  background: var(--plane);
+  font-weight: 600;
+}
+.charter td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.charter td.chosen,
+.charter tr.chosen td {
+  font-weight: 700;
+}
+.charter td.blank {
+  min-width: 56px;
+  height: 18px;
+}
+.charter .note,
+.charter .foot {
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+.charter .summary {
+  margin: 4px 0;
+}
+.charter .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 16px;
+}
+.charter figure {
+  margin: 0;
+}
+.charter figcaption {
+  font-size: 12px;
+}
+.charter ul {
+  margin: 2px 0 4px;
+  padding-left: 18px;
+}
+.charter ul.small {
+  font-size: 11.5px;
+}
+.charter .sigs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 22px;
+}
+.charter .sig .line {
+  border-bottom: 1px solid var(--ink);
+  min-height: 22px;
+}
+.charter .sig .role {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+.charter .decision {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.charter .foot {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.charter .annex {
+  margin-top: 28px;
+}
+
+@page {
+  size: letter;
+  margin: 0.4in;
+}
+
+@media print {
+  .charter {
+    max-width: none;
+    padding: 0;
+    font-size: 8.4px;
+    line-height: 1.22;
+  }
+  .charter h1 {
+    font-size: 13px;
+    margin: 4px 0 2px;
+  }
+  .charter h2 {
+    font-size: 9.5px;
+    margin: 6px 0 3px;
+  }
+  .charter .chip {
+    font-size: 7.5px;
+  }
+  .charter .k {
+    font-size: 7px;
+  }
+  .charter table.grid th,
+  .charter table.grid td,
+  .charter table.facts td {
+    padding: 1px 3px;
+  }
+  .charter .note,
+  .charter .foot,
+  .charter ul.small,
+  .charter figcaption,
+  .charter .sig .role {
+    font-size: 7.5px;
+  }
+  .charter .sigs {
+    margin-top: 14px;
+  }
+  .charter svg.chart {
+    width: 240px;
+    height: auto;
+  }
+  .charter .page {
+    break-after: page;
+  }
+  .charter .page:last-child {
+    break-after: auto;
+  }
+  .charter .annex {
+    margin-top: 0;
+  }
+  .charter tr,
+  .charter li {
+    break-inside: avoid;
+  }
+}
+
+</style>
+</head>
+<body>
+<article class="charter readout">
+<section class="page page-1" aria-label="Day 90 readout template">
+<div class="chips"><span class="chip chip-neutral">TEMPLATE: filled in on day 90</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
+<h1>Day-90 readout: Pre-meeting account brief (v1)</h1>
+<p class="lede">Charter <code>velocity_example</code>. Metric-set fingerprint <code>eb2efc9d3e1e272fd09e2b0de1e8f36a41c4d62d14415532ecaa99db8baabe29</code>. A readout with a different fingerprint, primary metric, or metric list is rejected (<code>checkReadout</code>). Readout date 2027-04-04.</p>
+<h2>1. Compared metrics (treated against control)</h2>
+<table class="grid"><thead><tr><th>Metric id</th><th>Name</th><th>Window</th><th>Treated mean</th><th>Control mean</th><th>Relative lift</th><th>90% interval low</th><th>High</th><th>n treated</th><th>n control</th></tr></thead><tbody>
+<tr><td><code>M4_exec_meetings</code> (primary)</td><td>Executive meeting held</td><td>days 1 to 90</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>M5_opp_created_or_advanced</code></td><td>Opportunity created or stage advanced</td><td>days 1 to 90</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>M6_deals_won_new_pipeline</code></td><td>Deal won (new pipeline)</td><td>read at the month in the charter</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody></table>
+<h2>2. Adoption (treated accounts only)</h2>
+<table class="grid"><thead><tr><th>Metric id</th><th>Name</th><th>Treated total</th><th>Per treated account</th></tr></thead><tbody>
+<tr><td><code>M1_workflow_runs</code></td><td>Workflow run</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>M2_evidence_opened</code></td><td>Evidence opened</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>M3_used_with_customer</code></td><td>Used with the customer</td><td class="blank"></td><td class="blank"></td></tr>
+</tbody></table>
+<h2>3. Guardrails and kill criteria</h2>
+<table class="grid"><thead><tr><th>Id</th><th>What</th><th>Limit</th><th>Observed</th><th>Breached (yes or no)</th></tr></thead><tbody>
+<tr><td><code>G1_seller_hours</code></td><td>Seller hours in the workflow</td><td>at most 2 hours per seller per week</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>G2_wrong_fact_rate</code></td><td>Wrong-fact rate</td><td>at most 0.03 share of reviewed outputs</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>K1_wrong_fact_spike</code></td><td>Wrong-fact rate above the threshold in two consecutive weekly readings.</td><td>above 0.05 share of reviewed outputs</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>K2_control_contamination</code></td><td>Share of control accounts with any workflow run (assignment broken).</td><td>above 0.05 share of control accounts</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>K3_control_drift</code></td><td>Control-account executive meetings per account, change against the same accounts over the prior 90 days (spillover diagnostic).</td><td>|value| above 0.2 relative change</td><td class="blank"></td><td class="blank"></td></tr>
+</tbody></table>
+<h2>4. Projected revenue (never realized)</h2>
+<p>Projected revenue from the primary metric = (treated mean minus control mean) x treated accounts x projected revenue per unit (USD 7,560). Write it as projected.</p>
+<h2>5. Decision (apply the rule as written on day 0)</h2>
+<ul class="rule">
+<li><strong>Convert</strong>: lift at least +10%, interval lower bound above 0, no guardrail breached.</li>
+<li><strong>Extend</strong> 60 days: lift at least +5%, or a guardrail breached, with an extension left (at most 1).</li>
+<li><strong>Stop</strong>: otherwise, or any kill criterion met.</li>
+</ul>
+<p class="decision">Verdict (circle one): Convert / Extend / Stop</p>
+<div class="sigs">
+<div class="sig"><div class="line">&nbsp;</div><div class="role">CRO: name, signature, date</div></div>
+<div class="sig"><div class="line">&nbsp;</div><div class="role">CFO: name, signature, date</div></div>
+<div class="sig"><div class="line">&nbsp;</div><div class="role">Vendor proof lead: name, signature, date</div></div>
+</div>
+<footer class="foot">proof-charter 0.1.0. Machine-readable template: the matching <code>readout_template.json</code>. NOT A CLAIM: nothing here describes any vendor's product, data, terms, or methods.</footer>
+</section>
+</article>
+</body>
+</html>
