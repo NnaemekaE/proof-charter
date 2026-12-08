@@ -1,0 +1,12 @@
+node_modules/
+.tmp/
+coverage/
+*.log
+.DS_Store
+.idea/
+.vscode/
+# A user's own account CSVs stay local. Never commit them.
+data/private/
+data/user/
+*.crm.csv
+*_crm_export*.csv
