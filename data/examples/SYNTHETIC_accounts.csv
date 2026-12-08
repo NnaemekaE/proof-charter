@@ -1,0 +1,241 @@
+account_id,seller_id,segment,pre_period_pipeline,is_synthetic
+SYN-ACC-0001,SYN-S01,Enterprise,583000,true
+SYN-ACC-0002,SYN-S02,Enterprise,67000,true
+SYN-ACC-0003,SYN-S03,Upper mid-market,228000,true
+SYN-ACC-0004,SYN-S04,Upper mid-market,264000,true
+SYN-ACC-0005,SYN-S05,Upper mid-market,229000,true
+SYN-ACC-0006,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0007,SYN-S07,Upper mid-market,334000,true
+SYN-ACC-0008,SYN-S08,Upper mid-market,85000,true
+SYN-ACC-0009,SYN-S09,Enterprise,117000,true
+SYN-ACC-0010,SYN-S10,Upper mid-market,0,true
+SYN-ACC-0011,SYN-S11,Upper mid-market,0,true
+SYN-ACC-0012,SYN-S12,Enterprise,0,true
+SYN-ACC-0013,SYN-S01,Upper mid-market,99000,true
+SYN-ACC-0014,SYN-S02,Upper mid-market,39000,true
+SYN-ACC-0015,SYN-S03,Upper mid-market,0,true
+SYN-ACC-0016,SYN-S04,Upper mid-market,81000,true
+SYN-ACC-0017,SYN-S05,Enterprise,250000,true
+SYN-ACC-0018,SYN-S06,Enterprise,0,true
+SYN-ACC-0019,SYN-S07,Enterprise,0,true
+SYN-ACC-0020,SYN-S08,Upper mid-market,0,true
+SYN-ACC-0021,SYN-S09,Enterprise,247000,true
+SYN-ACC-0022,SYN-S10,Upper mid-market,100000,true
+SYN-ACC-0023,SYN-S11,Enterprise,298000,true
+SYN-ACC-0024,SYN-S12,Upper mid-market,104000,true
+SYN-ACC-0025,SYN-S01,Upper mid-market,158000,true
+SYN-ACC-0026,SYN-S02,Upper mid-market,94000,true
+SYN-ACC-0027,SYN-S03,Enterprise,161000,true
+SYN-ACC-0028,SYN-S04,Enterprise,126000,true
+SYN-ACC-0029,SYN-S05,Upper mid-market,72000,true
+SYN-ACC-0030,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0031,SYN-S07,Enterprise,145000,true
+SYN-ACC-0032,SYN-S08,Enterprise,0,true
+SYN-ACC-0033,SYN-S09,Upper mid-market,0,true
+SYN-ACC-0034,SYN-S10,Enterprise,0,true
+SYN-ACC-0035,SYN-S11,Enterprise,139000,true
+SYN-ACC-0036,SYN-S12,Upper mid-market,57000,true
+SYN-ACC-0037,SYN-S01,Upper mid-market,124000,true
+SYN-ACC-0038,SYN-S02,Upper mid-market,278000,true
+SYN-ACC-0039,SYN-S03,Upper mid-market,113000,true
+SYN-ACC-0040,SYN-S04,Upper mid-market,237000,true
+SYN-ACC-0041,SYN-S05,Upper mid-market,0,true
+SYN-ACC-0042,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0043,SYN-S07,Upper mid-market,29000,true
+SYN-ACC-0044,SYN-S08,Upper mid-market,384000,true
+SYN-ACC-0045,SYN-S09,Upper mid-market,85000,true
+SYN-ACC-0046,SYN-S10,Upper mid-market,105000,true
+SYN-ACC-0047,SYN-S11,Upper mid-market,991000,true
+SYN-ACC-0048,SYN-S12,Upper mid-market,142000,true
+SYN-ACC-0049,SYN-S01,Upper mid-market,148000,true
+SYN-ACC-0050,SYN-S02,Upper mid-market,205000,true
+SYN-ACC-0051,SYN-S03,Upper mid-market,0,true
+SYN-ACC-0052,SYN-S04,Enterprise,60000,true
+SYN-ACC-0053,SYN-S05,Upper mid-market,343000,true
+SYN-ACC-0054,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0055,SYN-S07,Upper mid-market,79000,true
+SYN-ACC-0056,SYN-S08,Upper mid-market,251000,true
+SYN-ACC-0057,SYN-S09,Upper mid-market,285000,true
+SYN-ACC-0058,SYN-S10,Upper mid-market,286000,true
+SYN-ACC-0059,SYN-S11,Enterprise,0,true
+SYN-ACC-0060,SYN-S12,Upper mid-market,256000,true
+SYN-ACC-0061,SYN-S01,Upper mid-market,350000,true
+SYN-ACC-0062,SYN-S02,Upper mid-market,646000,true
+SYN-ACC-0063,SYN-S03,Enterprise,540000,true
+SYN-ACC-0064,SYN-S04,Upper mid-market,28000,true
+SYN-ACC-0065,SYN-S05,Upper mid-market,401000,true
+SYN-ACC-0066,SYN-S06,Upper mid-market,98000,true
+SYN-ACC-0067,SYN-S07,Enterprise,0,true
+SYN-ACC-0068,SYN-S08,Enterprise,201000,true
+SYN-ACC-0069,SYN-S09,Upper mid-market,293000,true
+SYN-ACC-0070,SYN-S10,Enterprise,642000,true
+SYN-ACC-0071,SYN-S11,Upper mid-market,95000,true
+SYN-ACC-0072,SYN-S12,Upper mid-market,130000,true
+SYN-ACC-0073,SYN-S01,Upper mid-market,0,true
+SYN-ACC-0074,SYN-S02,Enterprise,143000,true
+SYN-ACC-0075,SYN-S03,Enterprise,1685000,true
+SYN-ACC-0076,SYN-S04,Upper mid-market,141000,true
+SYN-ACC-0077,SYN-S05,Upper mid-market,43000,true
+SYN-ACC-0078,SYN-S06,Upper mid-market,154000,true
+SYN-ACC-0079,SYN-S07,Enterprise,0,true
+SYN-ACC-0080,SYN-S08,Enterprise,691000,true
+SYN-ACC-0081,SYN-S09,Enterprise,0,true
+SYN-ACC-0082,SYN-S10,Enterprise,0,true
+SYN-ACC-0083,SYN-S11,Enterprise,1174000,true
+SYN-ACC-0084,SYN-S12,Upper mid-market,201000,true
+SYN-ACC-0085,SYN-S01,Upper mid-market,77000,true
+SYN-ACC-0086,SYN-S02,Enterprise,97000,true
+SYN-ACC-0087,SYN-S03,Upper mid-market,110000,true
+SYN-ACC-0088,SYN-S04,Upper mid-market,170000,true
+SYN-ACC-0089,SYN-S05,Enterprise,0,true
+SYN-ACC-0090,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0091,SYN-S07,Upper mid-market,56000,true
+SYN-ACC-0092,SYN-S08,Upper mid-market,383000,true
+SYN-ACC-0093,SYN-S09,Enterprise,227000,true
+SYN-ACC-0094,SYN-S10,Enterprise,306000,true
+SYN-ACC-0095,SYN-S11,Enterprise,617000,true
+SYN-ACC-0096,SYN-S12,Enterprise,1109000,true
+SYN-ACC-0097,SYN-S01,Upper mid-market,1368000,true
+SYN-ACC-0098,SYN-S02,Enterprise,44000,true
+SYN-ACC-0099,SYN-S03,Upper mid-market,0,true
+SYN-ACC-0100,SYN-S04,Upper mid-market,283000,true
+SYN-ACC-0101,SYN-S05,Upper mid-market,422000,true
+SYN-ACC-0102,SYN-S06,Upper mid-market,197000,true
+SYN-ACC-0103,SYN-S07,Enterprise,0,true
+SYN-ACC-0104,SYN-S08,Enterprise,627000,true
+SYN-ACC-0105,SYN-S09,Upper mid-market,0,true
+SYN-ACC-0106,SYN-S10,Enterprise,318000,true
+SYN-ACC-0107,SYN-S11,Upper mid-market,0,true
+SYN-ACC-0108,SYN-S12,Enterprise,229000,true
+SYN-ACC-0109,SYN-S01,Upper mid-market,258000,true
+SYN-ACC-0110,SYN-S02,Upper mid-market,112000,true
+SYN-ACC-0111,SYN-S03,Upper mid-market,169000,true
+SYN-ACC-0112,SYN-S04,Upper mid-market,90000,true
+SYN-ACC-0113,SYN-S05,Enterprise,425000,true
+SYN-ACC-0114,SYN-S06,Enterprise,2049000,true
+SYN-ACC-0115,SYN-S07,Enterprise,908000,true
+SYN-ACC-0116,SYN-S08,Enterprise,599000,true
+SYN-ACC-0117,SYN-S09,Upper mid-market,0,true
+SYN-ACC-0118,SYN-S10,Upper mid-market,0,true
+SYN-ACC-0119,SYN-S11,Upper mid-market,123000,true
+SYN-ACC-0120,SYN-S12,Enterprise,1887000,true
+SYN-ACC-0121,SYN-S01,Upper mid-market,61000,true
+SYN-ACC-0122,SYN-S02,Upper mid-market,193000,true
+SYN-ACC-0123,SYN-S03,Upper mid-market,47000,true
+SYN-ACC-0124,SYN-S04,Enterprise,0,true
+SYN-ACC-0125,SYN-S05,Upper mid-market,695000,true
+SYN-ACC-0126,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0127,SYN-S07,Upper mid-market,0,true
+SYN-ACC-0128,SYN-S08,Upper mid-market,112000,true
+SYN-ACC-0129,SYN-S09,Upper mid-market,34000,true
+SYN-ACC-0130,SYN-S10,Upper mid-market,80000,true
+SYN-ACC-0131,SYN-S11,Upper mid-market,82000,true
+SYN-ACC-0132,SYN-S12,Enterprise,52000,true
+SYN-ACC-0133,SYN-S01,Enterprise,0,true
+SYN-ACC-0134,SYN-S02,Upper mid-market,200000,true
+SYN-ACC-0135,SYN-S03,Enterprise,456000,true
+SYN-ACC-0136,SYN-S04,Upper mid-market,576000,true
+SYN-ACC-0137,SYN-S05,Upper mid-market,248000,true
+SYN-ACC-0138,SYN-S06,Upper mid-market,113000,true
+SYN-ACC-0139,SYN-S07,Enterprise,807000,true
+SYN-ACC-0140,SYN-S08,Enterprise,1289000,true
+SYN-ACC-0141,SYN-S09,Upper mid-market,265000,true
+SYN-ACC-0142,SYN-S10,Upper mid-market,0,true
+SYN-ACC-0143,SYN-S11,Upper mid-market,0,true
+SYN-ACC-0144,SYN-S12,Upper mid-market,0,true
+SYN-ACC-0145,SYN-S01,Enterprise,514000,true
+SYN-ACC-0146,SYN-S02,Upper mid-market,2092000,true
+SYN-ACC-0147,SYN-S03,Enterprise,2700000,true
+SYN-ACC-0148,SYN-S04,Upper mid-market,222000,true
+SYN-ACC-0149,SYN-S05,Upper mid-market,259000,true
+SYN-ACC-0150,SYN-S06,Enterprise,0,true
+SYN-ACC-0151,SYN-S07,Upper mid-market,126000,true
+SYN-ACC-0152,SYN-S08,Upper mid-market,193000,true
+SYN-ACC-0153,SYN-S09,Upper mid-market,0,true
+SYN-ACC-0154,SYN-S10,Upper mid-market,186000,true
+SYN-ACC-0155,SYN-S11,Upper mid-market,79000,true
+SYN-ACC-0156,SYN-S12,Upper mid-market,32000,true
+SYN-ACC-0157,SYN-S01,Enterprise,170000,true
+SYN-ACC-0158,SYN-S02,Upper mid-market,393000,true
+SYN-ACC-0159,SYN-S03,Enterprise,257000,true
+SYN-ACC-0160,SYN-S04,Enterprise,183000,true
+SYN-ACC-0161,SYN-S05,Enterprise,77000,true
+SYN-ACC-0162,SYN-S06,Enterprise,1113000,true
+SYN-ACC-0163,SYN-S07,Upper mid-market,406000,true
+SYN-ACC-0164,SYN-S08,Upper mid-market,99000,true
+SYN-ACC-0165,SYN-S09,Upper mid-market,241000,true
+SYN-ACC-0166,SYN-S10,Enterprise,0,true
+SYN-ACC-0167,SYN-S11,Enterprise,0,true
+SYN-ACC-0168,SYN-S12,Enterprise,229000,true
+SYN-ACC-0169,SYN-S01,Enterprise,4478000,true
+SYN-ACC-0170,SYN-S02,Upper mid-market,670000,true
+SYN-ACC-0171,SYN-S03,Upper mid-market,16000,true
+SYN-ACC-0172,SYN-S04,Upper mid-market,87000,true
+SYN-ACC-0173,SYN-S05,Enterprise,355000,true
+SYN-ACC-0174,SYN-S06,Enterprise,203000,true
+SYN-ACC-0175,SYN-S07,Upper mid-market,54000,true
+SYN-ACC-0176,SYN-S08,Enterprise,426000,true
+SYN-ACC-0177,SYN-S09,Enterprise,622000,true
+SYN-ACC-0178,SYN-S10,Upper mid-market,175000,true
+SYN-ACC-0179,SYN-S11,Upper mid-market,316000,true
+SYN-ACC-0180,SYN-S12,Enterprise,536000,true
+SYN-ACC-0181,SYN-S01,Upper mid-market,306000,true
+SYN-ACC-0182,SYN-S02,Enterprise,1296000,true
+SYN-ACC-0183,SYN-S03,Upper mid-market,159000,true
+SYN-ACC-0184,SYN-S04,Upper mid-market,228000,true
+SYN-ACC-0185,SYN-S05,Enterprise,187000,true
+SYN-ACC-0186,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0187,SYN-S07,Upper mid-market,134000,true
+SYN-ACC-0188,SYN-S08,Enterprise,661000,true
+SYN-ACC-0189,SYN-S09,Enterprise,0,true
+SYN-ACC-0190,SYN-S10,Enterprise,0,true
+SYN-ACC-0191,SYN-S11,Upper mid-market,0,true
+SYN-ACC-0192,SYN-S12,Upper mid-market,288000,true
+SYN-ACC-0193,SYN-S01,Upper mid-market,112000,true
+SYN-ACC-0194,SYN-S02,Upper mid-market,110000,true
+SYN-ACC-0195,SYN-S03,Enterprise,351000,true
+SYN-ACC-0196,SYN-S04,Enterprise,726000,true
+SYN-ACC-0197,SYN-S05,Upper mid-market,231000,true
+SYN-ACC-0198,SYN-S06,Enterprise,0,true
+SYN-ACC-0199,SYN-S07,Upper mid-market,398000,true
+SYN-ACC-0200,SYN-S08,Upper mid-market,0,true
+SYN-ACC-0201,SYN-S09,Upper mid-market,59000,true
+SYN-ACC-0202,SYN-S10,Enterprise,141000,true
+SYN-ACC-0203,SYN-S11,Upper mid-market,87000,true
+SYN-ACC-0204,SYN-S12,Upper mid-market,0,true
+SYN-ACC-0205,SYN-S01,Enterprise,473000,true
+SYN-ACC-0206,SYN-S02,Upper mid-market,328000,true
+SYN-ACC-0207,SYN-S03,Enterprise,1057000,true
+SYN-ACC-0208,SYN-S04,Upper mid-market,652000,true
+SYN-ACC-0209,SYN-S05,Enterprise,1041000,true
+SYN-ACC-0210,SYN-S06,Upper mid-market,127000,true
+SYN-ACC-0211,SYN-S07,Upper mid-market,806000,true
+SYN-ACC-0212,SYN-S08,Enterprise,0,true
+SYN-ACC-0213,SYN-S09,Enterprise,0,true
+SYN-ACC-0214,SYN-S10,Enterprise,186000,true
+SYN-ACC-0215,SYN-S11,Enterprise,1562000,true
+SYN-ACC-0216,SYN-S12,Enterprise,935000,true
+SYN-ACC-0217,SYN-S01,Enterprise,166000,true
+SYN-ACC-0218,SYN-S02,Enterprise,0,true
+SYN-ACC-0219,SYN-S03,Enterprise,0,true
+SYN-ACC-0220,SYN-S04,Enterprise,0,true
+SYN-ACC-0221,SYN-S05,Enterprise,810000,true
+SYN-ACC-0222,SYN-S06,Upper mid-market,0,true
+SYN-ACC-0223,SYN-S07,Enterprise,341000,true
+SYN-ACC-0224,SYN-S08,Enterprise,163000,true
+SYN-ACC-0225,SYN-S09,Upper mid-market,234000,true
+SYN-ACC-0226,SYN-S10,Upper mid-market,521000,true
+SYN-ACC-0227,SYN-S11,Enterprise,259000,true
+SYN-ACC-0228,SYN-S12,Upper mid-market,337000,true
+SYN-ACC-0229,SYN-S01,Enterprise,184000,true
+SYN-ACC-0230,SYN-S02,Upper mid-market,124000,true
+SYN-ACC-0231,SYN-S03,Upper mid-market,124000,true
+SYN-ACC-0232,SYN-S04,Enterprise,263000,true
+SYN-ACC-0233,SYN-S05,Enterprise,1034000,true
+SYN-ACC-0234,SYN-S06,Upper mid-market,87000,true
+SYN-ACC-0235,SYN-S07,Upper mid-market,0,true
+SYN-ACC-0236,SYN-S08,Upper mid-market,0,true
+SYN-ACC-0237,SYN-S09,Enterprise,0,true
+SYN-ACC-0238,SYN-S10,Upper mid-market,49000,true
+SYN-ACC-0239,SYN-S11,Upper mid-market,0,true
+SYN-ACC-0240,SYN-S12,Upper mid-market,234000,true
