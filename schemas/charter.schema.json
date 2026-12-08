@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/proof-charter/charter.schema.json",
+  "title": "proof-charter scenario (YAML or JSON)",
+  "description": "Inputs for a 90-day proof-of-value charter. Fields left out take the documented defaults in src/model/schema.ts (ASSUMPTION). Cross-field rules (unique ids, primary metric in the ladder, shares summing to 1, two accounts per seller) are enforced by validateCharterInput().",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "labels", "is_synthetic"],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "nonEmpty": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "nullableNumber": {
+      "type": ["number", "null"]
+    },
+    "rung": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rung",
+        "name",
+        "definition",
+        "source_of_truth",
+        "outcome",
+        "window_days",
+        "comparable_to_control",
+        "baseline_per_account",
+        "hypothesized_lift",
+        "overdispersion",
+        "conversion_to_next",
+        "conversion_source"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "rung": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "definition": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "source_of_truth": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "outcome": {
+          "enum": ["count", "binary"]
+        },
+        "kind": {
+          "enum": ["standard", "deal_won_new_pipeline"]
+        },
+        "window_days": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "comparable_to_control": {
+          "type": "boolean"
+        },
+        "baseline_per_account": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "hypothesized_lift": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": -1
+            }
+          ]
+        },
+        "overdispersion": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "conversion_to_next": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ]
+        },
+        "conversion_source": {
+          "type": "string"
+        }
+      }
+    },
+    "funnel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opportunities_per_account_per_quarter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "win_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "average_deal_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cycle_median_months": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/nonEmpty"
+    },
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": ["SYNTHETIC", "ASSUMPTION"]
+      }
+    },
+    "is_synthetic": {
+      "type": "boolean"
+    },
+    "description": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day0": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "window_days": {
+          "type": "integer",
+          "minimum": 14,
+          "maximum": 365
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accounts": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 20000
+        },
+        "sellers": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 2000
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "share"],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "share": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opportunities_per_account_per_quarter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "win_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "average_deal_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cycle_median_months": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "cycle_log_sd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "target": {
+      "$ref": "#/$defs/funnel"
+    },
+    "fiscal_calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fiscal_year_start_month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "pull_forward_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "choice": {
+          "enum": ["auto", "within_seller", "seller_cluster", "stepped"]
+        },
+        "seller_icc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "stepped_periods": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "spillover_risk": {
+          "enum": ["low", "medium", "high"]
+        },
+        "seller_holdout_acceptable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ladder": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rung"
+      }
+    },
+    "power": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 0.5
+        },
+        "target_power": {
+          "type": "number",
+          "exclusiveMinimum": 0.5,
+          "exclusiveMaximum": 1
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "max_lift": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "max_readout_month": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 60
+        }
+      }
+    },
+    "decision_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary_metric": {
+          "$ref": "#/$defs/id"
+        },
+        "ci_level": {
+          "type": "number",
+          "exclusiveMinimum": 0.5,
+          "exclusiveMaximum": 1
+        },
+        "convert_min_lift": {
+          "type": "number",
+          "minimum": 0
+        },
+        "extend_min_lift": {
+          "type": "number",
+          "minimum": 0
+        },
+        "extension_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 180
+        },
+        "max_extensions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "guardrails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "metric", "source", "direction", "threshold", "unit"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "metric": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "source": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "direction": {
+            "enum": ["at_most", "at_least"]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "unit": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        }
+      }
+    },
+    "kill_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "direction", "threshold", "unit"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "description": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "direction": {
+            "enum": ["above", "below", "abs_above"]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "unit": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        }
+      }
+    },
+    "signatories": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cro": {
+          "type": "string"
+        },
+        "cfo": {
+          "type": "string"
+        },
+        "vendor_proof_lead": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

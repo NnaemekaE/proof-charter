@@ -1,0 +1,190 @@
+# SYNTHETIC enterprise team. Every number is an ASSUMPTION chosen to look like a plausible
+# enterprise sales team; none describes a real company, customer, or vendor.
+schema_version: 1
+id: SYNTHETIC_enterprise
+title: 'SYNTHETIC enterprise team: 800 accounts, 25 sellers'
+labels: [SYNTHETIC, ASSUMPTION]
+is_synthetic: true
+description: >-
+  A SYNTHETIC enterprise sales team with 800 named accounts and 25 sellers. The customer's fiscal
+  year starts in February, and the proof is planned to start in mid-March, so the window
+  straddles a quarter end. Sellers without the tool are acceptable for part of the window, so all
+  three designs compete.
+currency: USD
+workflow:
+  name: Pre-meeting account brief
+  version: v1.0
+  description: >-
+    An AI workflow that prepares a brief with cited evidence before a seller meets an account.
+proof:
+  day0: '2027-03-15'
+  window_days: 90
+population:
+  accounts: 800
+  sellers: 25
+  segments:
+    - name: Enterprise
+      share: 0.4
+    - name: Upper mid-market
+      share: 0.6
+baseline:
+  opportunities_per_account_per_quarter: 0.35
+  win_rate: 0.22
+  average_deal_size: 180000
+  cycle_median_months: 6
+  cycle_log_sd: 0.65
+target:
+  win_rate: 0.25
+fiscal_calendar:
+  fiscal_year_start_month: 2
+  pull_forward_days: 14
+design:
+  choice: auto
+  seller_icc: 0.05
+  stepped_periods: 3
+  spillover_risk: medium
+  seller_holdout_acceptable: true
+ladder:
+  - id: M1_workflow_runs
+    rung: 1
+    name: Workflow run
+    definition: Count of completed workflow runs per treated account.
+    source_of_truth: Workflow run log (one event per completed run).
+    outcome: count
+    kind: standard
+    window_days: [1, 90]
+    comparable_to_control: false
+    baseline_per_account: null
+    hypothesized_lift: null
+    overdispersion: null
+    conversion_to_next: 0.6
+    conversion_source: >-
+      Evidence opens per run. No history exists for a new workflow; agreed estimate, re-read at
+      day 14.
+  - id: M2_evidence_opened
+    rung: 2
+    name: Evidence opened
+    definition: Count of runs where the seller opened at least one cited source.
+    source_of_truth: Workflow event log (evidence-open event).
+    outcome: count
+    kind: standard
+    window_days: [1, 90]
+    comparable_to_control: false
+    baseline_per_account: null
+    hypothesized_lift: null
+    overdispersion: null
+    conversion_to_next: 0.4
+    conversion_source: Uses with the customer per evidence open. Agreed estimate.
+  - id: M3_used_with_customer
+    rung: 3
+    name: Used with the customer
+    definition: Count of customer meetings logged with the workflow output attached or tagged.
+    source_of_truth: CRM activity record (meeting or task) carrying the workflow tag.
+    outcome: count
+    kind: standard
+    window_days: [1, 90]
+    comparable_to_control: false
+    baseline_per_account: null
+    hypothesized_lift: null
+    overdispersion: null
+    conversion_to_next: 0.25
+    conversion_source: Executive meetings per tagged use. Agreed estimate.
+  - id: M4_exec_meetings
+    rung: 4
+    name: Executive meeting held
+    definition: Count of held meetings per account with a customer attendee at VP level or above.
+    source_of_truth: CRM meeting record with attendee title, status held.
+    outcome: count
+    kind: standard
+    window_days: [1, 90]
+    comparable_to_control: true
+    baseline_per_account: 0.9
+    hypothesized_lift: 0.3
+    overdispersion: 2
+    conversion_to_next: 0.3
+    conversion_source: >-
+      Opportunities created or advanced within 60 days per executive meeting, from the
+      customer's trailing four quarters.
+  - id: M5_opp_created_or_advanced
+    rung: 5
+    name: Opportunity created or stage advanced
+    definition: >-
+      Account has at least one opportunity created, or one stage advance, inside the window.
+    source_of_truth: CRM opportunity created date and opportunity stage history.
+    outcome: binary
+    kind: standard
+    window_days: [1, 90]
+    comparable_to_control: true
+    baseline_per_account: 0.35
+    hypothesized_lift: 0.15
+    overdispersion: null
+    conversion_to_next: 0.22
+    conversion_source: >-
+      Wins per created or advanced opportunity, from the customer's trailing four quarters.
+  - id: M6_deals_won_new_pipeline
+    rung: 6
+    name: Deal won (new pipeline)
+    definition: >-
+      Count of won deals per account among opportunities created inside the window, read at a
+      later month.
+    source_of_truth: CRM opportunity won flag, close date, and created date.
+    outcome: count
+    kind: deal_won_new_pipeline
+    window_days: [1, 90]
+    comparable_to_control: true
+    baseline_per_account: null
+    hypothesized_lift: null
+    overdispersion: null
+    conversion_to_next: null
+    conversion_source: 'Revenue per won deal: the baseline average deal size.'
+power:
+  alpha: 0.05
+  target_power: 0.8
+  runs: 2000
+  seed: 20270315
+  max_lift: 3
+  max_readout_month: 24
+decision_rule:
+  primary_metric: M4_exec_meetings
+  ci_level: 0.9
+  convert_min_lift: 0.1
+  extend_min_lift: 0.05
+  extension_days: 60
+  max_extensions: 1
+guardrails:
+  - id: G1_seller_hours
+    name: Seller hours in the workflow
+    metric: Mean hours per seller per week spent operating the workflow.
+    source: Workflow session log, checked against a two-question weekly seller pulse.
+    direction: at_most
+    threshold: 2
+    unit: hours per seller per week
+  - id: G2_wrong_fact_rate
+    name: Wrong-fact rate
+    metric: Share of reviewed outputs with at least one confirmed wrong fact.
+    source: The weekly quality line (sampled outputs, confirmed by a reviewer).
+    direction: at_most
+    threshold: 0.03
+    unit: share of reviewed outputs
+kill_criteria:
+  - id: K1_wrong_fact_spike
+    description: Wrong-fact rate above the threshold in two consecutive weekly readings.
+    direction: above
+    threshold: 0.05
+    unit: share of reviewed outputs
+  - id: K2_control_contamination
+    description: Share of control accounts with any workflow run (assignment broken).
+    direction: above
+    threshold: 0.05
+    unit: share of control accounts
+  - id: K3_control_drift
+    description: >-
+      Control-account executive meetings per account, change against the same accounts over the
+      prior 90 days (spillover diagnostic).
+    direction: abs_above
+    threshold: 0.2
+    unit: relative change
+signatories:
+  cro: ''
+  cfo: ''
+  vendor_proof_lead: ''

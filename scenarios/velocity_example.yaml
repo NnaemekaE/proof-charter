@@ -1,0 +1,20 @@
+# An illustrative velocity example. ASSUMPTION: attributed to no person or company.
+# Win rate moves from 21% to 25% and the median sales cycle from 7 to 5 months. Opportunity
+# volume and deal size do not change, so velocity rises by (25/21) x (7/5) = 1.6667.
+# Every input not written here comes from the documented defaults (src/model/schema.ts) and is
+# listed in the charter annex as an ASSUMPTION.
+schema_version: 1
+id: velocity_example
+title: An illustrative velocity example
+labels: [ASSUMPTION]
+is_synthetic: false
+description: >-
+  An illustrative velocity example (ASSUMPTION): win rate 21% to 25% and median cycle 7 to 5
+  months, with opportunity volume and deal size unchanged. It shows which of those levers a
+  90-day window can see. All other inputs are documented defaults.
+baseline:
+  win_rate: 0.21
+  cycle_median_months: 7
+target:
+  win_rate: 0.25
+  cycle_median_months: 5
