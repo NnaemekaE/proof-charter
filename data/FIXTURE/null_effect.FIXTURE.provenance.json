@@ -1,0 +1,10 @@
+{
+  "status": "FIXTURE",
+  "producer_repo": "backcast",
+  "producer_path": "exports/null_effect.json",
+  "producer_git_sha": null,
+  "file_sha256": "not applicable: FIXTURE",
+  "imported_at_utc": null,
+  "importer": "none",
+  "note": "FIXTURE for tests and for the pending-import state. The panel never shows these values as a result."
+}

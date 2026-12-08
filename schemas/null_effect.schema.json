@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/proof-charter/null_effect.schema.json",
+  "title": "Null-effect export (produced by backcast, consumed by proof-charter)",
+  "description": "When the tool does nothing (true effect 0), the lift a naive touched-versus-untouched comparison still reports. SYNTHETIC by construction. Extra fields are allowed so the producer can add detail.",
+  "type": "object",
+  "required": [
+    "generator_git_sha",
+    "seed",
+    "params",
+    "true_effect",
+    "naive_touched_vs_untouched_lift",
+    "ci_low",
+    "ci_high",
+    "n_accounts",
+    "n_runs",
+    "is_synthetic",
+    "label"
+  ],
+  "properties": {
+    "generator_git_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "seed": { "type": "integer" },
+    "params": { "type": "object" },
+    "true_effect": { "const": 0 },
+    "naive_touched_vs_untouched_lift": { "type": "number" },
+    "ci_low": { "type": "number" },
+    "ci_high": { "type": "number" },
+    "n_accounts": { "type": "integer", "minimum": 1 },
+    "n_runs": { "type": "integer", "minimum": 1 },
+    "is_synthetic": { "const": true },
+    "label": { "const": "SYNTHETIC" }
+  },
+  "additionalProperties": true
+}
