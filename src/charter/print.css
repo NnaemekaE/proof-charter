@@ -1,0 +1,216 @@
+/* Charter and readout styles. Screen: a readable page. Print: page 1 fits one sheet. */
+
+.charter {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.charter h1 {
+  font-size: 20px;
+  margin: 8px 0 4px;
+}
+.charter h2 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+.charter .lede {
+  margin: 0 0 8px;
+  color: var(--ink-secondary);
+}
+.charter code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.charter .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.charter .chip {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.charter .chip-synthetic {
+  background: var(--chip-synthetic);
+}
+.charter .chip-assumption {
+  background: var(--chip-assumption);
+}
+.charter .chip-measured {
+  background: var(--chip-measured);
+}
+.charter .chip-neutral {
+  background: var(--chip-neutral);
+}
+.charter table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 4px 0;
+}
+.charter table.facts td {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+.charter .k {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+  margin: 4px 0 0;
+}
+.charter table.grid th,
+.charter table.grid td {
+  border: 1px solid var(--border);
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+.charter table.grid th {
+  background: var(--plane);
+  font-weight: 600;
+}
+.charter td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.charter td.chosen,
+.charter tr.chosen td {
+  font-weight: 700;
+}
+.charter td.blank {
+  min-width: 56px;
+  height: 18px;
+}
+.charter .note,
+.charter .foot {
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+.charter .summary {
+  margin: 4px 0;
+}
+.charter .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 16px;
+}
+.charter figure {
+  margin: 0;
+}
+.charter figcaption {
+  font-size: 12px;
+}
+.charter ul {
+  margin: 2px 0 4px;
+  padding-left: 18px;
+}
+.charter ul.small {
+  font-size: 11.5px;
+}
+.charter .sigs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 22px;
+}
+.charter .sig .line {
+  border-bottom: 1px solid var(--ink);
+  min-height: 22px;
+}
+.charter .sig .role {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+.charter .decision {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.charter .foot {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.charter .annex {
+  margin-top: 28px;
+}
+
+@page {
+  size: letter;
+  margin: 0.4in;
+}
+
+@media print {
+  .charter {
+    max-width: none;
+    padding: 0;
+    font-size: 8.4px;
+    line-height: 1.22;
+  }
+  .charter h1 {
+    font-size: 13px;
+    margin: 4px 0 2px;
+  }
+  .charter h2 {
+    font-size: 9.5px;
+    margin: 6px 0 3px;
+  }
+  .charter .chip {
+    font-size: 7.5px;
+  }
+  .charter .k {
+    font-size: 7px;
+  }
+  .charter table.grid th,
+  .charter table.grid td,
+  .charter table.facts td {
+    padding: 1px 3px;
+  }
+  .charter .note,
+  .charter .foot,
+  .charter ul.small,
+  .charter figcaption,
+  .charter .sig .role {
+    font-size: 7.5px;
+  }
+  .charter .sigs {
+    margin-top: 14px;
+  }
+  .charter svg.chart {
+    width: 240px;
+    height: auto;
+  }
+  .charter .page {
+    break-after: page;
+  }
+  .charter .page:last-child {
+    break-after: auto;
+  }
+  .charter .annex {
+    margin-top: 0;
+  }
+  .charter tr,
+  .charter li {
+    break-inside: avoid;
+  }
+}
