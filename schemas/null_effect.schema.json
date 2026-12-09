@@ -20,7 +20,14 @@
   "properties": {
     "generator_git_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
     "seed": { "type": "integer" },
-    "params": { "type": "object" },
+    "params": {
+      "type": "object",
+      "description": "Generator settings. When present, lift_definition and interval_definition say what the lift and the ci_low to ci_high range mean; the panel prints interval_definition.",
+      "properties": {
+        "lift_definition": { "type": "string" },
+        "interval_definition": { "type": "string" }
+      }
+    },
     "true_effect": { "const": 0 },
     "naive_touched_vs_untouched_lift": { "type": "number" },
     "ci_low": { "type": "number" },

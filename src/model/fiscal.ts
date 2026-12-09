@@ -8,8 +8,10 @@ export interface FiscalCheck {
   /** Window days that fall inside a pull-forward zone (the last N days before a quarter end). */
   pullForwardDays: number;
   straddles: boolean;
-  /** A start date within the next quarter that keeps every quarter end out of the window. */
+  /** The first later start date that keeps every quarter end out of the window. */
   suggestedDay0: string | null;
+  /** Window days still inside a pull-forward zone if the proof starts on suggestedDay0. */
+  suggestedPullForwardDays: number | null;
   notes: string[];
 }
 
@@ -85,12 +87,14 @@ export function fiscalCheck(
   // A quarter end on the last day of the window is not a straddle; anything before it is.
   const straddles = now.quarterEnds.some((q) => q.day < windowDays);
   let suggestedDay0: string | null = null;
+  let suggestedPullForwardDays: number | null = null;
   if (straddles) {
     for (let k = 1; k <= 120; k++) {
       const cand = addDays(day0, k);
       const e = evaluate(fyStartMonth, cand, windowDays, pullForward);
       if (!e.quarterEnds.some((q) => q.day < windowDays)) {
         suggestedDay0 = cand;
+        suggestedPullForwardDays = e.pf;
         break;
       }
     }
@@ -106,7 +110,11 @@ export function fiscalCheck(
         )}). Stage movement before a quarter end is inflated by pull-forward and depressed after it.`,
     );
     if (suggestedDay0)
-      notes.push(`Starting on ${suggestedDay0} keeps every quarter end out of the window.`);
+      notes.push(
+        suggestedPullForwardDays
+          ? `Starting on ${suggestedDay0} keeps every quarter end out of the window, but ${suggestedPullForwardDays} of ${windowDays} window days still sit in the ${pullForward}-day pull-forward zone before the next quarter end. A ${windowDays}-day window cannot avoid both inside a quarter of about 91 days; randomization shares the zone across arms.`
+          : `Starting on ${suggestedDay0} keeps every quarter end, and every pull-forward day, out of the window.`,
+      );
   } else {
     notes.push('No quarter end falls strictly inside the window.');
   }
@@ -121,6 +129,7 @@ export function fiscalCheck(
     pullForwardDays: now.pf,
     straddles,
     suggestedDay0,
+    suggestedPullForwardDays,
     notes,
   };
 }

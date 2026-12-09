@@ -1,5 +1,11 @@
 # SYNTHETIC enterprise team. Every number is an ASSUMPTION chosen to look like a plausible
 # enterprise sales team; none describes a real company, customer, or vendor.
+#
+# Hypothesized lifts are round ASSUMPTION values set by one rule that never looks at an MDE:
+# M4 and M5 take the documented defaults for those rungs (src/model/schema.ts, the same in
+# every scenario), and M6 takes the target win rate, set so that the lift does not grow down
+# the ladder. Each carries a one-line rationale below. Verdicts are written as "MDE X;
+# detectable only if the true lift is at least X", so no verdict rests on these values.
 schema_version: 1
 id: SYNTHETIC_enterprise
 title: 'SYNTHETIC enterprise team: 800 accounts, 25 sellers'
@@ -13,7 +19,7 @@ description: >-
 currency: USD
 workflow:
   name: Pre-meeting account brief
-  version: v1.0
+  version: v1
   description: >-
     An AI workflow that prepares a brief with cited evidence before a seller meets an account.
 proof:
@@ -29,12 +35,12 @@ population:
       share: 0.6
 baseline:
   opportunities_per_account_per_quarter: 0.35
-  win_rate: 0.22
+  win_rate: 0.2
   average_deal_size: 180000
   cycle_median_months: 6
   cycle_log_sd: 0.65
 target:
-  win_rate: 0.25
+  win_rate: 0.23
 fiscal_calendar:
   fiscal_year_start_month: 2
   pull_forward_days: 14
@@ -99,12 +105,15 @@ ladder:
     window_days: [1, 90]
     comparable_to_control: true
     baseline_per_account: 0.9
-    hypothesized_lift: 0.3
+    hypothesized_lift: 0.25
     overdispersion: 2
     conversion_to_next: 0.3
     conversion_source: >-
       Opportunities created or advanced within 60 days per executive meeting, from the
       customer's trailing four quarters.
+    hypothesis_rationale: >-
+      ASSUMPTION: +25%, the documented default for this rung; the workflow is built for
+      executive meetings, so this is the largest lift on the ladder.
   - id: M5_opp_created_or_advanced
     rung: 5
     name: Opportunity created or stage advanced
@@ -118,9 +127,12 @@ ladder:
     baseline_per_account: 0.35
     hypothesized_lift: 0.15
     overdispersion: null
-    conversion_to_next: 0.22
+    conversion_to_next: 0.2
     conversion_source: >-
       Wins per created or advanced opportunity, from the customer's trailing four quarters.
+    hypothesis_rationale: >-
+      ASSUMPTION: +15%, the documented default for this rung; smaller than M4 because not
+      every executive meeting yields an opportunity.
   - id: M6_deals_won_new_pipeline
     rung: 6
     name: Deal won (new pipeline)
@@ -137,6 +149,9 @@ ladder:
     overdispersion: null
     conversion_to_next: null
     conversion_source: 'Revenue per won deal: the baseline average deal size.'
+    hypothesis_rationale: >-
+      ASSUMPTION: +15% from the target win rate (20% to 23%); set no higher than the lift on
+      the rung before it (M5).
 power:
   alpha: 0.05
   target_power: 0.8
@@ -168,22 +183,28 @@ guardrails:
     unit: share of reviewed outputs
 kill_criteria:
   - id: K1_wrong_fact_spike
-    description: Wrong-fact rate above the threshold in two consecutive weekly readings.
+    description: Wrong-fact rate on the weekly quality line.
     direction: above
     threshold: 0.05
     unit: share of reviewed outputs
+    consecutive_readings: 2
+    action: stop
   - id: K2_control_contamination
     description: Share of control accounts with any workflow run (assignment broken).
     direction: above
     threshold: 0.05
     unit: share of control accounts
+    consecutive_readings: 1
+    action: stop
   - id: K3_control_drift
     description: >-
-      Control-account executive meetings per account, change against the same accounts over the
-      prior 90 days (spillover diagnostic).
+      Control-account executive meetings per account, change against the same accounts in the
+      same weeks one year earlier (spillover diagnostic).
     direction: abs_above
     threshold: 0.2
     unit: relative change
+    consecutive_readings: 1
+    action: flag
 signatories:
   cro: ''
   cfo: ''

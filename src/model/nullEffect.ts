@@ -1,7 +1,9 @@
 // The null-effect panel: when the tool does nothing, how big a lift does a naive
 // touched-versus-untouched comparison still report? The numbers come from the sibling
 // repository backcast (a SYNTHETIC generator with a tool-exposure switch), imported with a
-// provenance stamp. Until that import exists the panel renders "pending import".
+// provenance stamp. Until that import exists the panel says the result is pending import.
+// ci_low and ci_high are whatever the producer says they are (params.interval_definition): for
+// backcast, a spread of per-run lifts, not a confidence interval of the mean.
 
 import { sha256Text } from './sha256.ts';
 
@@ -50,6 +52,11 @@ export function validateNullEffect(x: unknown): string[] {
   if (!isInt(o['seed'])) e.push('seed must be an integer');
   if (typeof o['params'] !== 'object' || o['params'] === null || Array.isArray(o['params']))
     e.push('params must be an object');
+  else
+    for (const k of ['lift_definition', 'interval_definition']) {
+      const v = (o['params'] as Record<string, unknown>)[k];
+      if (v !== undefined && typeof v !== 'string') e.push(`params.${k} must be a string`);
+    }
   if (o['true_effect'] !== 0) e.push('true_effect must be 0');
   for (const k of ['naive_touched_vs_untouched_lift', 'ci_low', 'ci_high'])
     if (!isNum(o[k])) e.push(`${k} must be a number`);
@@ -70,7 +77,7 @@ export function resolveNullEffect(
     return {
       status: 'pending import',
       reason:
-        'no import yet: run `npm run import` once backcast publishes exports/null_effect.json',
+        'no import yet: `npm run import` reads exports/null_effect.json from a backcast commit',
     };
   let data: unknown;
   let prov: NullEffectProvenance;

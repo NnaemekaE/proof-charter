@@ -35,6 +35,8 @@ export interface Rung {
   overdispersion: number | null;
   conversion_to_next: number | null;
   conversion_source: string;
+  /** One line on where the hypothesized lift comes from (ASSUMPTION); empty when none given. */
+  hypothesis_rationale: string;
 }
 
 export interface Guardrail {
@@ -53,6 +55,14 @@ export interface KillCriterion {
   direction: 'above' | 'below' | 'abs_above';
   threshold: number;
   unit: string;
+  /** Met only when this many consecutive weekly readings breach the threshold (default 1). */
+  consecutive_readings: number;
+  /**
+   * stop: met means Stop at once. flag: a validity flag about the measurement itself; it never
+   * stops a proof that would not convert anyway, but it blocks Convert: Extend if an extension is
+   * left, otherwise the result stays unconverted.
+   */
+  action: 'stop' | 'flag';
 }
 
 export interface CharterInput {
@@ -156,6 +166,7 @@ export const DEFAULTS: Omit<
       conversion_to_next: 0.6,
       conversion_source:
         'Evidence opens per run. No history exists for a new workflow; agreed estimate, re-read at day 14.',
+      hypothesis_rationale: '',
     },
     {
       id: 'M2_evidence_opened',
@@ -172,6 +183,7 @@ export const DEFAULTS: Omit<
       overdispersion: null,
       conversion_to_next: 0.4,
       conversion_source: 'Uses with the customer per evidence open. Agreed estimate.',
+      hypothesis_rationale: '',
     },
     {
       id: 'M3_used_with_customer',
@@ -188,6 +200,7 @@ export const DEFAULTS: Omit<
       overdispersion: null,
       conversion_to_next: 0.25,
       conversion_source: 'Executive meetings per tagged use. Agreed estimate.',
+      hypothesis_rationale: '',
     },
     {
       id: 'M4_exec_meetings',
@@ -206,6 +219,8 @@ export const DEFAULTS: Omit<
       conversion_to_next: 0.3,
       conversion_source:
         "Opportunities created or advanced within 60 days per executive meeting, from the customer's trailing four quarters.",
+      hypothesis_rationale:
+        'ASSUMPTION: the rung the workflow is built for, so the largest lift on the ladder; a round placeholder, not tuned to any MDE.',
     },
     {
       id: 'M5_opp_created_or_advanced',
@@ -224,6 +239,8 @@ export const DEFAULTS: Omit<
       conversion_to_next: 0.21,
       conversion_source:
         "Wins per created or advanced opportunity, from the customer's trailing four quarters.",
+      hypothesis_rationale:
+        'ASSUMPTION: smaller than the executive-meeting lift, because not every meeting yields an opportunity; a round placeholder.',
     },
     {
       id: 'M6_deals_won_new_pipeline',
@@ -241,6 +258,8 @@ export const DEFAULTS: Omit<
       overdispersion: null,
       conversion_to_next: null,
       conversion_source: 'Revenue per won deal: the baseline average deal size.',
+      hypothesis_rationale:
+        'ASSUMPTION: used only when no target funnel is set; otherwise the lift comes from the target win rate, cycle, and volume.',
     },
   ],
   power: {
@@ -282,10 +301,12 @@ export const DEFAULTS: Omit<
   kill_criteria: [
     {
       id: 'K1_wrong_fact_spike',
-      description: 'Wrong-fact rate above the threshold in two consecutive weekly readings.',
+      description: 'Wrong-fact rate on the weekly quality line.',
       direction: 'above',
       threshold: 0.05,
       unit: 'share of reviewed outputs',
+      consecutive_readings: 2,
+      action: 'stop',
     },
     {
       id: 'K2_control_contamination',
@@ -293,14 +314,18 @@ export const DEFAULTS: Omit<
       direction: 'above',
       threshold: 0.05,
       unit: 'share of control accounts',
+      consecutive_readings: 1,
+      action: 'stop',
     },
     {
       id: 'K3_control_drift',
       description:
-        'Control-account executive meetings per account, change against the same accounts over the prior 90 days (spillover diagnostic).',
+        'Control-account executive meetings per account, change against the same accounts in the same weeks one year earlier (spillover diagnostic).',
       direction: 'abs_above',
       threshold: 0.2,
       unit: 'relative change',
+      consecutive_readings: 1,
+      action: 'flag',
     },
   ],
   signatories: { cro: '', cfo: '', vendor_proof_lead: '' },
@@ -559,6 +584,7 @@ export function validateCharterInput(raw: unknown): ValidationResult {
     'overdispersion',
     'conversion_to_next',
     'conversion_source',
+    'hypothesis_rationale',
   ];
   const ladder: Rung[] = c.arr(merged['ladder'], 'ladder', 1).map((r, i) => {
     const p = `ladder[${i}]`;
@@ -600,6 +626,10 @@ export function validateCharterInput(raw: unknown): ValidationResult {
         min: 0,
       }),
       conversion_source: c.str(ro['conversion_source'], `${p}.conversion_source`),
+      hypothesis_rationale:
+        ro['hypothesis_rationale'] === undefined
+          ? ''
+          : c.str(ro['hypothesis_rationale'], `${p}.hypothesis_rationale`),
     };
     if (kind === 'standard' && comparable && baselineVal === null)
       c.fail(`${p}.baseline_per_account`, 'a rung compared against control needs a baseline');
@@ -693,7 +723,15 @@ export function validateCharterInput(raw: unknown): ValidationResult {
     .map((k, i) => {
       const p = `kill_criteria[${i}]`;
       const ko = c.obj(k, p);
-      c.keys(ko, p, ['id', 'description', 'direction', 'threshold', 'unit']);
+      c.keys(ko, p, [
+        'id',
+        'description',
+        'direction',
+        'threshold',
+        'unit',
+        'consecutive_readings',
+        'action',
+      ]);
       return {
         id: c.str(ko['id'], `${p}.id`, { pattern: ID_PATTERN }),
         description: c.str(ko['description'], `${p}.description`, { nonEmpty: true }),
@@ -704,6 +742,15 @@ export function validateCharterInput(raw: unknown): ValidationResult {
         ] as const),
         threshold: c.num(ko['threshold'], `${p}.threshold`),
         unit: c.str(ko['unit'], `${p}.unit`, { nonEmpty: true }),
+        consecutive_readings:
+          ko['consecutive_readings'] === undefined
+            ? 1
+            : c.num(ko['consecutive_readings'], `${p}.consecutive_readings`, {
+                int: true,
+                min: 1,
+                max: 13,
+              }),
+        action: c.oneOf(ko['action'] ?? 'stop', `${p}.action`, ['stop', 'flag'] as const),
       };
     });
   const allIds = [...ladder.map((r) => r.id), ...guardrails.map((g) => g.id)];

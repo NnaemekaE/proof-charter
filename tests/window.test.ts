@@ -43,10 +43,30 @@ describe('window check, closed form against a seeded Monte Carlo', () => {
     expect(Math.abs(closeIn / open - wc.shareInFlightClosingInWindow)).toBeLessThan(0.012);
   });
 
-  it('most window closes come from day-0 pipeline on a 7-month cycle', () => {
-    expect(wc.shareOfWindowClosesFromInFlight).toBeGreaterThan(0.9);
-    expect(wc.shareNewClosingInWindow).toBeLessThan(0.1);
-    expect(wc.shareOpenedDay1Closing).toBeLessThan(0.5);
+  it('a deal opened on day 1 closes by the last day: matches simulation', () => {
+    let hit = 0;
+    for (let i = 0; i < n; i++) if (drawT(r, cycle.medianDays, cycle.logSd) <= w) hit++;
+    expect(Math.abs(hit / n - wc.shareOpenedDay1Closing)).toBeLessThan(0.003);
+    expect(wc.shareOpenedDay1Closing).toBeCloseTo(0.0755, 3);
+  });
+
+  it('the share of window closes that come from day-0 pipeline matches simulation', () => {
+    // Arrivals at a constant rate from long before day 0 to the last day of the window; count
+    // the closes inside [0, w] and split them by whether the deal was open on day 0.
+    const horizon = 3000;
+    const m = 400000;
+    let fromInFlight = 0;
+    let all = 0;
+    for (let i = 0; i < m; i++) {
+      const start = -horizon + r.uniform() * (horizon + w);
+      const end = start + drawT(r, cycle.medianDays, cycle.logSd);
+      if (end >= 0 && end <= w) {
+        all++;
+        if (start < 0) fromInFlight++;
+      }
+    }
+    expect(Math.abs(fromInFlight / all - wc.shareOfWindowClosesFromInFlight)).toBeLessThan(0.006);
+    expect(wc.shareOfWindowClosesFromInFlight).toBeCloseTo(0.9835, 3);
   });
 
   it('shareClosedByDay matches simulation and rises to 1', () => {

@@ -12,6 +12,11 @@
 //   stepped         sellers cross from control to treatment in equal groups at the start of each
 //                   period; the last group starts after the window (month 4 for a 90-day proof);
 //                   two-way fixed effects (seller and period) on seller-period means, t test
+// The lift is always relative and always on the window scale: the treated account's window mean
+// (count) or window probability (binary) is the control value times (1 + lift). In the stepped
+// design the window is cut into periods; for a binary rung each period's outcome is "reached the
+// rung in this period", with a per-period probability chosen so that an account in one arm for
+// the whole window has exactly its window probability (see periodProbability).
 // The same uniforms are reused across effect sizes (common random numbers), so the bisection
 // that finds the MDE sees a power curve that is monotone up to the test statistic.
 
@@ -29,6 +34,12 @@ export interface PowerSpec {
   sellers: number;
   /** Seller-level ICC: on the outcome scale for counts, on the probability scale for binary. */
   icc: number;
+  /**
+   * Seller heterogeneity as the relative variance of a seller's mean (variance of the seller
+   * multiplier). When set it overrides `icc`, so one level of seller heterogeneity can be held
+   * fixed across rungs and readout months (see sellerRelVarFromIcc). Null or absent: use `icc`.
+   */
+  sellerRelVar?: number | null;
   /** Negative binomial size k for account-level overdispersion of counts; null for Poisson. */
   overdispersion: number | null;
   design: SimDesign;
@@ -81,6 +92,52 @@ export function sellerVarianceForIcc(
   const denom = lam * lam * (1 - icc * (1 + (k ? 1 / k : 0)));
   if (denom <= 0) throw new Error('ICC too large for this overdispersion');
   return (icc * within) / denom;
+}
+
+/** Largest probability-scale ICC used for a binary rung (the Beta needs ICC below 1). */
+export const MAX_BINARY_ICC = 0.9;
+
+/**
+ * Relative variance of the seller mean implied by an ICC stated at one rung: for counts the
+ * variance of the Gamma seller multiplier, for binary rungs Var(p_s) / p^2 = ICC (1 - p) / p.
+ */
+export function sellerRelVarFromIcc(
+  outcome: Outcome,
+  baseline: number,
+  icc: number,
+  overdispersion: number | null,
+): number {
+  if (icc <= 0) return 0;
+  if (outcome === 'binary') return (icc * (1 - baseline)) / baseline;
+  return sellerVarianceForIcc(outcome, baseline, icc, overdispersion);
+}
+
+/** The simulator's seller parameter for a spec: Gamma variance (count) or Beta ICC (binary). */
+export function sellerParameter(spec: PowerSpec): number {
+  const rv = spec.sellerRelVar;
+  if (rv === null || rv === undefined)
+    return sellerVarianceForIcc(spec.outcome, spec.baseline, spec.icc, spec.overdispersion);
+  if (rv <= 0) return 0;
+  if (spec.outcome === 'binary')
+    return Math.min(MAX_BINARY_ICC, (rv * spec.baseline) / (1 - spec.baseline));
+  return rv;
+}
+
+/**
+ * Per-period probability for a binary rung read in `periods` equal periods, such that an
+ * account in the same arm for every period reaches the rung inside the window with probability
+ * min(1, p (1 + lift)): the lift is on the window scale, like every other column.
+ */
+export function periodProbability(p: number, lift: number, periods: number): number {
+  const windowP = Math.min(1, p * (1 + lift));
+  if (periods <= 1) return windowP;
+  return 1 - Math.pow(1 - windowP, 1 / periods);
+}
+
+/** Window probability implied by a per-period probability (inverse of periodProbability). */
+export function windowProbability(h: number, periods: number): number {
+  const c = Math.min(1, Math.max(0, h));
+  return 1 - Math.pow(1 - c, periods);
 }
 
 interface Layout {
@@ -182,9 +239,7 @@ function outcomeValue(
 ): number {
   const uu = draws.u[i * periods + period]!;
   if (spec.outcome === 'binary') {
-    let p = draws.sellerMult[s]!;
-    if (periods > 1) p = 1 - Math.pow(1 - p, 1 / periods);
-    if (isTreated) p = Math.min(1, p * (1 + lift));
+    const p = periodProbability(draws.sellerMult[s]!, isTreated ? lift : 0, periods);
     return uu < p ? 1 : 0;
   }
   let lam = (spec.baseline * draws.sellerMult[s]! * draws.accountMult[i]!) / periods;
@@ -300,10 +355,150 @@ function analyzeRun(
     return Math.abs(d / se) > crit.tCluster;
   }
   // stepped: two-way fixed effects on the seller x period table of means.
+  const tw = steppedFit(spec, lay, draws, lift);
+  if (!tw.ok) return false;
+  if (!(tw.se > 0)) return tw.theta !== 0;
+  return Math.abs(tw.theta / tw.se) > crit.tStepped;
+}
+
+/** The readout's estimate for one run: relative lift and the lower bound of its interval. */
+export interface RunEstimate {
+  rel: number;
+  lo: number;
+}
+
+/** Lower bound and point of a ratio T / C on the log scale (delta method); T, C independent. */
+function logRatio(T: number, varT: number, C: number, varC: number, crit: number): RunEstimate {
+  if (!(C > 0)) return { rel: T > 0 ? Infinity : 0, lo: -1 };
+  if (!(T > 0)) return { rel: -1, lo: -1 };
+  const se = Math.sqrt(varT / (T * T) + varC / (C * C));
+  const l = Math.log(T / C);
+  return { rel: T / C - 1, lo: Math.exp(l - crit * se) - 1 };
+}
+
+/**
+ * The estimator and interval the readout uses (decision.ts ANALYSIS_SPEC describes the same in
+ * words), applied to one simulated run:
+ *   account, within_seller  treated and control stratified means (weights = stratum share);
+ *                           relative lift = T / C - 1; interval on log(T / C) by the delta
+ *                           method with the pooled within-stratum variance of each arm; z
+ *   seller_cluster          mean of treated seller means over mean of control seller means;
+ *                           delta method on the log ratio; t with sellers - 2 df
+ *   stepped                 two-way fixed effects theta on seller-period means; control level C =
+ *                           mean of untreated seller-periods; relative lift on the window scale
+ *                           g(C + theta) / g(C) - 1 with g the per-period to window map
+ *                           (identity times periods for counts); interval from theta's t interval
+ */
+function estimateRun(
+  spec: PowerSpec,
+  lay: Layout,
+  draws: RunDraws,
+  lift: number,
+  crit: number,
+): RunEstimate {
+  const { accounts, sellers, design } = spec;
+  if (design === 'account' || design === 'within_seller') {
+    const strata = design === 'account' ? 1 : sellers;
+    let T = 0,
+      C = 0,
+      ss1 = 0,
+      ss0 = 0,
+      df1 = 0,
+      df0 = 0,
+      f1 = 0,
+      f0 = 0;
+    for (let s = 0; s < strata; s++) {
+      const start = design === 'account' ? 0 : lay.sellerStart[s]!;
+      const size = design === 'account' ? accounts : lay.sellerSize[s]!;
+      let n1 = 0,
+        s1 = 0,
+        q1 = 0,
+        n0 = 0,
+        s0 = 0,
+        q0 = 0;
+      for (let j = 0; j < size; j++) {
+        const i = start + j;
+        const t = draws.treated[i] === 1;
+        const y = outcomeValue(spec, draws, i, lay.sellerOf[i]!, 0, 1, t, lift);
+        if (t) {
+          n1++;
+          s1 += y;
+          q1 += y * y;
+        } else {
+          n0++;
+          s0 += y;
+          q0 += y * y;
+        }
+      }
+      const w = size / accounts;
+      T += (w * s1) / n1;
+      C += (w * s0) / n0;
+      ss1 += q1 - (s1 * s1) / n1;
+      ss0 += q0 - (s0 * s0) / n0;
+      df1 += n1 - 1;
+      df0 += n0 - 1;
+      f1 += (w * w) / n1;
+      f0 += (w * w) / n0;
+    }
+    const v1 = df1 > 0 ? ss1 / df1 : 0;
+    const v0 = df0 > 0 ? ss0 / df0 : 0;
+    return logRatio(T, v1 * f1, C, v0 * f0, crit);
+  }
+  if (design === 'seller_cluster') {
+    let n1 = 0,
+      s1 = 0,
+      q1 = 0,
+      n0 = 0,
+      s0 = 0,
+      q0 = 0;
+    for (let s = 0; s < sellers; s++) {
+      const start = lay.sellerStart[s]!;
+      const size = lay.sellerSize[s]!;
+      const t = draws.treated[start] === 1;
+      let sum = 0;
+      for (let j = 0; j < size; j++) sum += outcomeValue(spec, draws, start + j, s, 0, 1, t, lift);
+      const m = sum / size;
+      if (t) {
+        n1++;
+        s1 += m;
+        q1 += m * m;
+      } else {
+        n0++;
+        s0 += m;
+        q0 += m * m;
+      }
+    }
+    const m1 = s1 / n1;
+    const m0 = s0 / n0;
+    const v1 = n1 > 1 ? (q1 - n1 * m1 * m1) / (n1 - 1) : 0;
+    const v0 = n0 > 1 ? (q0 - n0 * m0 * m0) / (n0 - 1) : 0;
+    return logRatio(m1, v1 / n1, m0, v0 / n0, crit);
+  }
+  const tw = steppedFit(spec, lay, draws, lift);
   const P = spec.periods;
-  const S = sellers;
+  const g = (h: number): number =>
+    spec.outcome === 'binary' ? windowProbability(h, P) : P * Math.max(0, h);
+  const C = tw.controlMean;
+  if (!(g(C) > 0)) return { rel: 0, lo: -1 };
+  return {
+    rel: g(C + tw.theta) / g(C) - 1,
+    lo: tw.se > 0 ? g(C + tw.theta - crit * tw.se) / g(C) - 1 : -1,
+  };
+}
+
+/** Two-way fixed effects fit on the seller x period table of means. */
+function steppedFit(
+  spec: PowerSpec,
+  lay: Layout,
+  draws: RunDraws,
+  lift: number,
+): { theta: number; se: number; controlMean: number; ok: boolean } {
+  const P = spec.periods;
+  const S = spec.sellers;
   const y = new Float64Array(S * P);
   const x = new Float64Array(S * P);
+  let cSum = 0;
+  let cN = 0;
   for (let s = 0; s < S; s++) {
     const start = lay.sellerStart[s]!;
     const size = lay.sellerSize[s]!;
@@ -314,6 +509,10 @@ function analyzeRun(
       for (let j = 0; j < size; j++) sum += outcomeValue(spec, draws, start + j, s, p, P, t, lift);
       y[s * P + p] = sum / size;
       x[s * P + p] = t ? 1 : 0;
+      if (!t) {
+        cSum += sum / size;
+        cN++;
+      }
     }
   }
   const demean = (a: Float64Array): Float64Array => {
@@ -340,14 +539,30 @@ function analyzeRun(
     sxx += xt[j]! * xt[j]!;
     sxy += xt[j]! * yt[j]!;
   }
-  if (!(sxx > 0)) return false;
+  const controlMean = cN > 0 ? cSum / cN : 0;
+  if (!(sxx > 0)) return { theta: 0, se: 0, controlMean, ok: false };
   const theta = sxy / sxx;
   let sse = 0;
   for (let j = 0; j < S * P; j++) sse += (yt[j]! - theta * xt[j]!) ** 2;
   const df = (S - 1) * (P - 1) - 1;
-  const se = Math.sqrt(sse / df / sxx);
-  if (!(se > 0)) return theta !== 0;
-  return Math.abs(theta / se) > crit.tStepped;
+  return { theta, se: Math.sqrt(sse / df / sxx), controlMean, ok: true };
+}
+
+/** The pre-agreed decision rule, reduced to what the simulation can see (no guardrails). */
+export interface DecisionRuleSpec {
+  /** Two-sided level of the readout interval (0.9 means a 90% interval). */
+  ciLevel: number;
+  convertMinLift: number;
+  extendMinLift: number;
+  /** Whether an extension is available at the readout. */
+  canExtend: boolean;
+}
+
+export interface DecisionOc {
+  convert: number;
+  extend: number;
+  stop: number;
+  runs: number;
 }
 
 /** Check a spec can be simulated; returns a reason when it cannot. */
@@ -393,12 +608,7 @@ export class Simulator {
     this.seed = seed;
     this.streamId = hashString(`${stream}|${spec.design}|${spec.outcome}`);
     this.lay = layout(spec.accounts, spec.sellers);
-    this.sellerVar = sellerVarianceForIcc(
-      spec.outcome,
-      spec.baseline,
-      spec.icc,
-      spec.overdispersion,
-    );
+    this.sellerVar = sellerParameter(spec);
     this.crit = {
       z: normInv(1 - spec.alpha / 2),
       tCluster: spec.design === 'seller_cluster' ? tInv(1 - spec.alpha / 2, spec.sellers - 2) : 0,
@@ -417,6 +627,42 @@ export class Simulator {
     const d = drawRun(this.spec, this.lay, new Rng(this.seed, this.streamId, r), this.sellerVar);
     if (this.cache) this.cache[r] = d;
     return d;
+  }
+
+  /** Share of runs in which the readout rule says Convert, Extend, or Stop at this true lift. */
+  decisionOc(lift: number, rule: DecisionRuleSpec): DecisionOc {
+    const spec = this.spec;
+    const tail = 1 - (1 - rule.ciLevel) / 2;
+    const crit =
+      spec.design === 'seller_cluster'
+        ? tInv(tail, spec.sellers - 2)
+        : spec.design === 'stepped'
+          ? tInv(tail, (spec.sellers - 1) * (spec.periods - 1) - 1)
+          : normInv(tail);
+    let convert = 0;
+    let extend = 0;
+    for (let r = 0; r < this.runs; r++) {
+      const e = estimateRun(spec, this.lay, this.draws(r), lift, crit);
+      if (e.rel >= rule.convertMinLift && e.lo > 0) convert++;
+      else if (rule.canExtend && e.rel >= rule.extendMinLift) extend++;
+    }
+    const n = this.runs;
+    return { convert: convert / n, extend: extend / n, stop: (n - convert - extend) / n, runs: n };
+  }
+
+  /** Average over runs of the readout's relative-lift estimate (a bias check for the tests). */
+  meanEstimate(lift: number): number {
+    const crit = normInv(0.95);
+    let sum = 0;
+    let n = 0;
+    for (let r = 0; r < this.runs; r++) {
+      const e = estimateRun(this.spec, this.lay, this.draws(r), lift, crit);
+      if (Number.isFinite(e.rel)) {
+        sum += e.rel;
+        n++;
+      }
+    }
+    return n ? sum / n : Number.NaN;
   }
 
   power(lift: number): PowerEstimate {

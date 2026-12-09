@@ -67,7 +67,7 @@ export const SPILLOVER_NOTES = {
   upward:
     'Shifted attention: sellers spend more time on treated accounts because the tool makes them easier to work, and less on control accounts. Control accounts get worse, so the measured lift is biased upward.',
   diagnostic:
-    'Diagnostic: compare control-account activity during the window with the same accounts over the prior 90 days. A rise points to shared knowledge; a fall points to shifted attention.',
+    'Diagnostic: compare control-account activity during the window with the same accounts in the same weeks one year earlier, so the season and quarter ends match. A rise points to shared knowledge; a fall points to shifted attention. It is a validity flag on the measurement, not a commercial result.',
   byDesign: {
     within_seller:
       'Both biases act at full strength, because the same seller works both arms. The diagnostic is mandatory.',
@@ -128,24 +128,26 @@ export function recommendDesign(
   if (input.design.spillover_risk === 'high' && clusterDetectable.length > 0) {
     pick = clusterDetectable[0];
     reasons.push(
-      'Spillover risk is rated high, and a design without within-seller spillover still detects the hypothesized lift.',
+      'Spillover risk is rated high, and a design without within-seller spillover has an MDE at or below the hypothesized lift.',
     );
   } else if (within && within.detectable) {
     pick = within;
     reasons.push(
-      'Randomizing within seller detects the hypothesized lift and keeps every seller equipped.',
+      'Randomizing within seller has an MDE at or below the hypothesized lift and keeps every seller equipped.',
     );
     if (input.design.spillover_risk !== 'low')
-      reasons.push('Spillover is watched through the control-drift kill criterion.');
+      reasons.push('Spillover is watched through the control-drift validity flag (K3).');
   } else {
     const det = allowed.filter((r) => r.detectable).sort(byMde);
     if (det.length > 0) {
       pick = det[0];
-      reasons.push('This is the allowed design with the smallest detectable effect.');
+      reasons.push(
+        'This is the allowed design with the smallest MDE among those at or below the hypothesized lift.',
+      );
     } else {
       pick = [...allowed].sort(byMde)[0] ?? rows[0];
       reasons.push(
-        `No allowed design detects the hypothesized ${pct0(primaryLift)} lift on the primary metric by the readout. This design has the smallest detectable effect. Read the leading rungs, and label revenue as projected.`,
+        `No allowed design has an MDE at or below the hypothesized +${pct0(primaryLift)} lift on the primary metric by the readout. This design has the smallest MDE; a result is detectable only if the true lift is at least that MDE. Read the leading rungs, and label revenue as projected.`,
       );
     }
   }
@@ -173,7 +175,7 @@ export interface SpilloverReading {
   reading: string;
 }
 
-/** The control-drift diagnostic used by kill criterion K3 and the readout. */
+/** The control-drift diagnostic used by the K3 validity flag and the readout. */
 export function spilloverDiagnostic(
   controlPre: number,
   controlDuring: number,
@@ -181,7 +183,8 @@ export function spilloverDiagnostic(
 ): SpilloverReading {
   const change = controlPre > 0 ? controlDuring / controlPre - 1 : 0;
   const flagged = Math.abs(change) > threshold;
-  let reading = 'Control activity is within the tolerance of its own pre-period.';
+  let reading =
+    'Control activity is within the tolerance of its seasonal baseline (the same weeks one year earlier).';
   if (flagged && change > 0)
     reading = 'Control activity rose: consistent with shared knowledge (lift biased toward zero).';
   if (flagged && change < 0)

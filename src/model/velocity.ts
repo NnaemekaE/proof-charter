@@ -37,7 +37,11 @@ export function velocity(f: Funnel): number {
   );
 }
 
-/** Thresholds for the observability tags. ASSUMPTION, documented in the charter annex. */
+/**
+ * Thresholds for the observability tags. ASSUMPTION, documented in the charter annex. Win rate
+ * and deal size use the share of deals opened in the window that close inside it; the cycle
+ * median uses the day-1 cohort (the most favorable case) and needs half of it closed.
+ */
 export const OBSERVABLE_SHARE = 0.5;
 export const PARTLY_OBSERVABLE_SHARE = 0.1;
 
@@ -114,8 +118,10 @@ export function decomposeVelocity(
       'cycle_median_months',
       'Cycle length (inverted)',
       baseline.cycle_median_months / t.cycle_median_months,
-      tag(day1Share),
-      `A median is readable only if half of the deals have closed: a deal opened on day 1 closes by the last day with probability ${pct(day1Share)}.`,
+      day1Share >= OBSERVABLE_SHARE ? 'observable' : 'not observable',
+      day1Share >= OBSERVABLE_SHARE
+        ? `A median is readable once half of the deals have closed: ${pct(day1Share)} of deals opened on day 1 close by the last day.`
+        : `A median is readable only once half of the deals have closed. Even for deals opened on day 1, the cohort with the longest exposure, only ${pct(day1Share)} close by the last day, so at most the ${Math.floor(100 * day1Share)}th percentile of cycle length is readable, not the median.`,
     ),
   ];
   return { baselineVelocity: v0, targetVelocity: v1, ratio, levers };

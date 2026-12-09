@@ -92,6 +92,37 @@ describe('within-seller assignment', () => {
     expect(bal.rows.some((r) => r.variable.startsWith('segment = Enterprise'))).toBe(true);
   });
 
+  it('computes the standardized difference by hand on a small list', () => {
+    const acct = (id: string, arm: string, pipe: number) => ({
+      account_id: id,
+      seller_id: 'S1',
+      segment: 'Mid',
+      pre_period_pipeline: pipe,
+      extra: {},
+      arm,
+      stratum: 'S1',
+      start_day: arm === 'treatment' ? 1 : null,
+    });
+    const tiny = {
+      assignments: [
+        ...[1, 2, 3, 6].map((v, i) => acct(`T${i}`, 'treatment', v)),
+        ...[2, 4, 4, 6].map((v, i) => acct(`C${i}`, 'control', v)),
+      ],
+      inputSha256: 'x',
+      assignmentId: 'x',
+      arms: ['treatment', 'control'],
+      controlArm: 'control',
+      notes: [],
+    };
+    // Treated mean 3, sample variance 14 / 3; control mean 4, sample variance 8 / 3.
+    // SMD = (3 - 4) / sqrt((14 / 3 + 8 / 3) / 2) = -0.52223.
+    const row = balanceTable(tiny, 'seller_cluster').rows[0]!;
+    expect(row.unit).toBe('SMD');
+    expect(row.maxAbsDiff).toBeCloseTo(1 / Math.sqrt(11 / 3), 12);
+    expect(row.maxAbsDiff).toBeCloseTo(0.52223, 5);
+    expect(row.flagged).toBe(true);
+  });
+
   it('stratifies by segment when asked', () => {
     const seg = assignAccounts(rows, { ...opts, stratifyBySegment: true });
     const strata = new Set(seg.assignments.map((a) => a.stratum));

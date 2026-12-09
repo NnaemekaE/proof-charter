@@ -28,7 +28,11 @@ describe('velocity decomposition', () => {
     expect(tag('opportunities_per_account_per_quarter')).toBe('observable');
     expect(tag('win_rate')).toBe('not observable');
     expect(tag('average_deal_size')).toBe('not observable');
-    expect(tag('cycle_median_months')).not.toBe('observable');
+    // Only a share of day-1 deals closes by day 90, below one half, so the median cycle is not
+    // readable: the tag says so, and the reason names the percentile that is readable.
+    const cyc = v.levers.find((l) => l.id === 'cycle_median_months')!;
+    expect(cyc.observability).toBe('not observable');
+    expect(cyc.why).toMatch(/percentile of cycle length is readable, not the median/);
     // A short cycle is observable inside the window.
     const short = decomposeVelocity(
       { ...input.baseline, cycle_median_months: 1 },

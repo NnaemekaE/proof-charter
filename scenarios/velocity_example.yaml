@@ -1,8 +1,10 @@
-# An illustrative velocity example. ASSUMPTION: attributed to no person or company.
+# An illustrative velocity example. ASSUMPTION. The numbers follow a public illustrative
+# velocity example; they are not attributed here.
 # Win rate moves from 21% to 25% and the median sales cycle from 7 to 5 months. Opportunity
 # volume and deal size do not change, so velocity rises by (25/21) x (7/5) = 1.6667.
 # Every input not written here comes from the documented defaults (src/model/schema.ts) and is
-# listed in the charter annex as an ASSUMPTION.
+# listed in the charter annex as an ASSUMPTION. The team itself (accounts, sellers, ladder,
+# thresholds) is therefore made up, so the charter carries a SYNTHETIC team label.
 schema_version: 1
 id: velocity_example
 title: An illustrative velocity example

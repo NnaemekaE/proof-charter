@@ -27,7 +27,8 @@ describe('spillover notes', () => {
   it('names both directions and the diagnostic', () => {
     expect(SPILLOVER_NOTES.towardZero).toMatch(/toward zero/);
     expect(SPILLOVER_NOTES.upward).toMatch(/upward/);
-    expect(SPILLOVER_NOTES.diagnostic).toMatch(/prior 90 days/);
+    expect(SPILLOVER_NOTES.diagnostic).toMatch(/same weeks one year earlier/);
+    expect(SPILLOVER_NOTES.diagnostic).toMatch(/validity flag/);
   });
   it('reads the diagnostic both ways', () => {
     expect(spilloverDiagnostic(1, 1.3, 0.2).reading).toMatch(/shared knowledge/);

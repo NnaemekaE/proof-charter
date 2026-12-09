@@ -28,7 +28,13 @@ describe('fiscal-calendar check', () => {
     expect(f.suggestedDay0).toBe('2027-05-01');
     const g = fiscalCheck(2, f.suggestedDay0!, 90, 14);
     expect(g.straddles).toBe(false);
-    expect(g.notes.join(' ')).toMatch(/pull-forward/);
+    // The suggestion avoids the quarter end but not the pull-forward zone before the next one,
+    // and the note says so with the number of days left in the zone.
+    expect(f.suggestedPullForwardDays).toBe(g.pullForwardDays);
+    expect(g.pullForwardDays).toBeGreaterThan(0);
+    expect(f.notes.join(' ')).toContain(
+      `${g.pullForwardDays} of 90 window days still sit in the 14-day pull-forward zone`,
+    );
   });
   it('counts pull-forward days inside the window', () => {
     const f = fiscalCheck(1, '2027-01-04', 90, 14);

@@ -5,7 +5,13 @@ import type { CharterInput, DesignId, Outcome } from './schema.ts';
 import { DESIGN_IDS } from './schema.ts';
 import { decomposeVelocity, type VelocityResult } from './velocity.ts';
 import { DAYS_PER_MONTH, cycleFromMonths, windowCheck, type WindowCheck } from './window.ts';
-import { buildLadder, newPipelineWinsBaseline, type LadderRow } from './ladder.ts';
+import {
+  buildLadder,
+  dealWonLiftAt,
+  dealWonLiftVaries,
+  newPipelineWinsBaseline,
+  type LadderRow,
+} from './ladder.ts';
 import { fiscalCheck, type FiscalCheck } from './fiscal.ts';
 import { freezeChecklist, type FreezeItem } from './freeze.ts';
 import { metricSetFingerprint, readoutTemplate, type Readout } from './decision.ts';
@@ -14,6 +20,8 @@ import {
   Simulator,
   closedFormPower,
   findMdeWith,
+  sellerRelVarFromIcc,
+  type DecisionOc,
   type PowerSpec,
   type SimDesign,
 } from './power.ts';
@@ -36,13 +44,22 @@ export interface PowerCell {
   powerAtHypothesis: number | null;
   /** Closed-form MDE, reference column only (no clustering, complete randomization). */
   closedFormMde: number | null;
+  /**
+   * Primary metric only: how often the pre-agreed rule says Convert, Extend, or Stop when the
+   * true lift is zero and when it equals the hypothesized lift (no guardrail or kill criterion).
+   */
+  decisionAtZero: DecisionOc | null;
+  decisionAtHypothesis: DecisionOc | null;
 }
 
 export interface DealWonTiming {
   metricId: string;
   design: DesignId;
   applicable: boolean;
+  /** Hypothesized lift at the reported month (the earliest month, or the last month searched). */
   hypothesizedLift: number | null;
+  /** True when the hypothesis changes with the readout month (a target cycle is set). */
+  liftVaries: boolean;
   /** Earliest readout month (after day 0) with power at or above the target; null if none. */
   earliestMonth: number | null;
   powerAtMonth: number | null;
@@ -51,6 +68,8 @@ export interface DealWonTiming {
   referenceMonth: number;
   mdeAtReferenceMonth: number | null;
   capAtReferenceMonth: number;
+  /** Hypothesized lift if read at the reference month. */
+  liftAtReferenceMonth: number | null;
 }
 
 /** The later readout month at which the new-pipeline MDE is reported (ASSUMPTION). */
@@ -62,6 +81,10 @@ export interface PowerTable {
   alpha: number;
   targetPower: number;
   icc: number;
+  /** Metric the ICC is stated at; seller heterogeneity is held fixed from there. */
+  iccMetric: string;
+  /** Standard deviation of the seller multiplier implied by the ICC at iccMetric. */
+  sellerSd: number;
   accounts: number;
   sellers: number;
   cells: PowerCell[];
@@ -77,7 +100,6 @@ export interface StaticModel {
   ladder: LadderRow[];
   fiscal: FiscalCheck;
   freeze: FreezeItem[];
-  readout: Readout;
   fingerprint: string;
   designs: DesignFacts[];
 }
@@ -85,6 +107,8 @@ export interface StaticModel {
 export interface CharterModel extends StaticModel {
   power: PowerTable;
   recommendation: Recommendation;
+  /** The day-90 readout template, pinned to the chosen design's estimator. */
+  readout: Readout;
 }
 
 export function computeStatic(input: CharterInput, defaulted: string[]): StaticModel {
@@ -110,10 +134,30 @@ export function computeStatic(input: CharterInput, defaulted: string[]): StaticM
       input.fiscal_calendar.pull_forward_days,
     ),
     freeze: freezeChecklist(input),
-    readout: readoutTemplate(input),
     fingerprint: metricSetFingerprint(input),
     designs: designFacts(input),
   };
+}
+
+/**
+ * Seller heterogeneity, stated once: the ICC in the inputs is read at the primary metric, turned
+ * into the relative variance of a seller's mean there, and held fixed for every rung and every
+ * readout month. (An ICC imposed separately on each rung's own scale would imply sellers that
+ * differ more on rare outcomes than on common ones, and more at month 3 than at month 24.)
+ */
+export function sellerHeterogeneity(input: CharterInput): {
+  metric: string;
+  relVar: number;
+  sd: number;
+} {
+  const p = input.ladder.find((r) => r.id === input.decision_rule.primary_metric)!;
+  const relVar = sellerRelVarFromIcc(
+    p.outcome,
+    p.baseline_per_account ?? 0.5,
+    input.design.seller_icc,
+    p.overdispersion,
+  );
+  return { metric: p.id, relVar, sd: Math.sqrt(relVar) };
 }
 
 function specFor(
@@ -122,6 +166,7 @@ function specFor(
   baseline: number,
   overdispersion: number | null,
   column: PowerColumn,
+  relVar: number,
 ): PowerSpec {
   const design: SimDesign = column === 'reference' ? 'account' : column;
   return {
@@ -130,6 +175,7 @@ function specFor(
     accounts: input.population.accounts,
     sellers: input.population.sellers,
     icc: column === 'reference' ? 0 : input.design.seller_icc,
+    sellerRelVar: column === 'reference' ? null : relVar,
     overdispersion,
     design,
     alpha: input.power.alpha,
@@ -172,6 +218,14 @@ export const MDE_TOLERANCE = 0.01;
 
 export function computePower(input: CharterInput, opts: PowerOptions): PowerTable {
   const ladder = buildLadder(input);
+  const het = sellerHeterogeneity(input);
+  const rule = input.decision_rule;
+  const ruleSpec = {
+    ciLevel: rule.ci_level,
+    convertMinLift: rule.convert_min_lift,
+    extendMinLift: rule.extend_min_lift,
+    canExtend: rule.max_extensions > 0,
+  };
   const compared = ladder.filter((r) => r.comparable && r.baselineAtDay90 !== null);
   const cells: PowerCell[] = [];
   const dealWon: DealWonTiming[] = [];
@@ -207,11 +261,13 @@ export function computePower(input: CharterInput, opts: PowerOptions): PowerTabl
           cap,
           powerAtHypothesis: null,
           closedFormMde: null,
+          decisionAtZero: null,
+          decisionAtHypothesis: null,
         });
         tick();
         continue;
       }
-      const spec = specFor(input, r.outcome, baseline, r.overdispersion, column);
+      const spec = specFor(input, r.outcome, baseline, r.overdispersion, column, het.relVar);
       const sim = new Simulator(spec, opts.runs, opts.seed, `cell|${r.id}`);
       const m = findMdeWith(sim, {
         targetPower: input.power.target_power,
@@ -223,6 +279,12 @@ export function computePower(input: CharterInput, opts: PowerOptions): PowerTabl
       const pHyp =
         row.hypothesizedLift !== null && row.hypothesizedLift <= m.cap
           ? sim.power(row.hypothesizedLift).power
+          : null;
+      const isPrimary = r.id === rule.primary_metric && column !== 'reference';
+      const decisionAtZero = isPrimary ? sim.decisionOc(0, ruleSpec) : null;
+      const decisionAtHypothesis =
+        isPrimary && row.hypothesizedLift !== null && row.hypothesizedLift <= m.cap
+          ? sim.decisionOc(row.hypothesizedLift, ruleSpec)
           : null;
       cells.push({
         metricId: r.id,
@@ -247,21 +309,26 @@ export function computePower(input: CharterInput, opts: PowerOptions): PowerTabl
                 r.overdispersion,
               )
             : null,
+        decisionAtZero,
+        decisionAtHypothesis,
       });
       tick();
     }
   }
+  const varies = dealWonLiftVaries(input);
   for (const row of dealRows) {
     const r = row.rung;
     for (const design of ['within_seller', 'seller_cluster'] as const) {
-      const lift = row.hypothesizedLift;
       const refMonth = Math.min(DEAL_WON_REFERENCE_MONTH, input.power.max_readout_month);
+      const liftAt = (month: number): number | null =>
+        dealWonLiftAt(input, r, month * DAYS_PER_MONTH);
       const refSpec = specFor(
         input,
         'count',
         newPipelineWinsBaseline(input, refMonth * DAYS_PER_MONTH),
         r.overdispersion,
         design,
+        het.relVar,
       );
       const refMde = findMdeWith(new Simulator(refSpec, opts.runs, opts.seed, `ref|${r.id}`), {
         targetPower: input.power.target_power,
@@ -270,50 +337,89 @@ export function computePower(input: CharterInput, opts: PowerOptions): PowerTabl
         maxLift: input.power.max_lift,
         tolerance: MDE_TOLERANCE,
       });
+      const maxMonth = input.power.max_readout_month;
       const base0: DealWonTiming = {
         metricId: r.id,
         design,
         applicable: true,
-        hypothesizedLift: lift,
+        hypothesizedLift: liftAt(maxMonth),
+        liftVaries: varies,
         earliestMonth: null,
         powerAtMonth: null,
         baselineAtMonth: null,
         referenceMonth: refMonth,
         mdeAtReferenceMonth: refMde.mde,
         capAtReferenceMonth: refMde.cap,
+        liftAtReferenceMonth: liftAt(refMonth),
       };
-      if (lift === null || !(lift > 0)) {
+      const anyLift = varies ? true : (liftAt(maxMonth) ?? 0) > 0;
+      if (!anyLift) {
         dealWon.push({ ...base0, applicable: false });
         tick();
         continue;
       }
-      const powerAtMonth = (month: number): { p: number; base: number } => {
+      const powerAtMonth = (month: number): { p: number; base: number; lift: number | null } => {
         const base = newPipelineWinsBaseline(input, month * DAYS_PER_MONTH);
-        const spec = specFor(input, 'count', base, r.overdispersion, design);
+        const lift = liftAt(month);
+        const spec = specFor(input, 'count', base, r.overdispersion, design, het.relVar);
         return {
-          p: new Simulator(spec, opts.runs, opts.seed, `month|${r.id}`).power(lift).power,
+          p:
+            lift !== null && lift > 0
+              ? new Simulator(spec, opts.runs, opts.seed, `month|${r.id}`).power(lift).power
+              : 0,
           base,
+          lift,
         };
       };
       const firstMonth = Math.ceil(input.proof.window_days / DAYS_PER_MONTH);
-      const maxMonth = input.power.max_readout_month;
+      const target = input.power.target_power;
       let result: DealWonTiming = base0;
-      const last = powerAtMonth(maxMonth);
-      if (last.p >= input.power.target_power) {
-        let lo = firstMonth - 1;
-        let hi = maxMonth;
-        let best = last;
-        while (hi - lo > 1) {
-          const mid = Math.floor((lo + hi) / 2);
-          const pm = powerAtMonth(mid);
-          if (pm.p >= input.power.target_power) {
-            hi = mid;
-            best = pm;
-          } else lo = mid;
+      if (varies) {
+        // The hypothesis shrinks as the month grows while the baseline grows, so power need not
+        // be monotone in the month: scan every month in order.
+        let found: { month: number; p: number; base: number; lift: number | null } | null = null;
+        let last = { p: 0, base: 0, lift: null as number | null };
+        for (let month = firstMonth; month <= maxMonth; month++) {
+          last = powerAtMonth(month);
+          if (last.p >= target) {
+            found = { month, ...last };
+            break;
+          }
         }
-        result = { ...result, earliestMonth: hi, powerAtMonth: best.p, baselineAtMonth: best.base };
+        result = found
+          ? {
+              ...result,
+              earliestMonth: found.month,
+              powerAtMonth: found.p,
+              baselineAtMonth: found.base,
+              hypothesizedLift: found.lift,
+            }
+          : { ...result, powerAtMonth: last.p, baselineAtMonth: last.base };
       } else {
-        result = { ...result, powerAtMonth: last.p, baselineAtMonth: last.base };
+        // A fixed lift on a baseline that grows with the month: power rises with the month.
+        const last = powerAtMonth(maxMonth);
+        if (last.p >= target) {
+          let lo = firstMonth - 1;
+          let hi = maxMonth;
+          let best = last;
+          while (hi - lo > 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            const pm = powerAtMonth(mid);
+            if (pm.p >= target) {
+              hi = mid;
+              best = pm;
+            } else lo = mid;
+          }
+          result = {
+            ...result,
+            earliestMonth: hi,
+            powerAtMonth: best.p,
+            baselineAtMonth: best.base,
+            hypothesizedLift: best.lift,
+          };
+        } else {
+          result = { ...result, powerAtMonth: last.p, baselineAtMonth: last.base };
+        }
       }
       dealWon.push(result);
       tick();
@@ -325,6 +431,8 @@ export function computePower(input: CharterInput, opts: PowerOptions): PowerTabl
     alpha: input.power.alpha,
     targetPower: input.power.target_power,
     icc: input.design.seller_icc,
+    iccMetric: het.metric,
+    sellerSd: het.sd,
     accounts: input.population.accounts,
     sellers: input.population.sellers,
     cells,
@@ -340,7 +448,13 @@ export function assembleCharter(s: StaticModel, power: PowerTable): CharterModel
     mdes[d] = power.cells.find((c) => c.metricId === primary && c.column === d)?.mde ?? null;
   }
   const lift = primaryRow?.hypothesizedLift ?? s.input.decision_rule.convert_min_lift;
-  return { ...s, power, recommendation: recommendDesign(s.input, mdes, lift) };
+  const recommendation = recommendDesign(s.input, mdes, lift);
+  return {
+    ...s,
+    power,
+    recommendation,
+    readout: readoutTemplate(s.input, recommendation.chosen),
+  };
 }
 
 export function computeCharter(

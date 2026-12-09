@@ -2,7 +2,8 @@
   "generator_git_sha": "0000000",
   "seed": 0,
   "params": {
-    "FIXTURE": "Schema-valid placeholder for tests. Not produced by any generator and never shown as a result."
+    "FIXTURE": "Schema-valid placeholder for tests. Not produced by any generator and never shown as a result.",
+    "interval_definition": "FIXTURE placeholder: 2.5th and 97.5th percentiles of the per-run lift"
   },
   "true_effect": 0,
   "naive_touched_vs_untouched_lift": 0.2,

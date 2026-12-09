@@ -23,8 +23,8 @@ export function freezeChecklist(input: CharterInput): FreezeItem[] {
     },
     {
       id: 'F2_stage_history',
-      what: 'The stage-history records for those opportunities up to day 0 (stage, amount, close date, probability, forecast category, with timestamps).',
-      how: 'Export the opportunity history object now. A history record exists only when one of those fields changed, and standard history retention is limited, so it is not reconstructable later.',
+      what: 'The stage-history records for those opportunities up to day 0 (stage, amount, close date, probability, with timestamps), plus the field history of forecast category and owner.',
+      how: 'Export them now. A stage-history record exists only when stage, amount, probability, or close date changed, and other field history has limited retention, so neither is reconstructable later.',
       owner: 'Customer RevOps',
     },
     {
@@ -41,7 +41,7 @@ export function freezeChecklist(input: CharterInput): FreezeItem[] {
     },
     {
       id: 'F5_pre_period',
-      what: `Pre-period values of every compared metric, ${pre0} to ${pre1}, for the same accounts.`,
+      what: `Pre-period values of every compared metric, ${pre0} to ${pre1}, and for the same weeks one year before the window (${addDays(input.proof.day0, -364)} to ${addDays(input.proof.day0, -364 + input.proof.window_days - 1)}), for the same accounts.`,
       how: 'Same queries as the readout, run on day 0; results and query text hashed.',
       owner: 'Customer RevOps',
     },

@@ -118,6 +118,9 @@
         },
         "conversion_source": {
           "type": "string"
+        },
+        "hypothesis_rationale": {
+          "type": "string"
         }
       }
     },
@@ -438,6 +441,14 @@
           },
           "unit": {
             "$ref": "#/$defs/nonEmpty"
+          },
+          "consecutive_readings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 13
+          },
+          "action": {
+            "enum": ["stop", "flag"]
           }
         }
       }
