@@ -1,8 +1,15 @@
 {
   "charter_id": "velocity_example",
-  "metric_set_sha256": "eb2efc9d3e1e272fd09e2b0de1e8f36a41c4d62d14415532ecaa99db8baabe29",
+  "metric_set_sha256": "7f104ffb489aa9d7cd4c9f7d2854a996d860a092f37edd41652dd58805ac53ae",
   "primary_metric": "M4_exec_meetings",
   "ci_level": 0.9,
+  "analysis": {
+    "design": "within_seller",
+    "estimator": "Treated and control means stratified by seller (weights: share of accounts); relative lift = treated / control - 1.",
+    "interval_method": "Delta method on log(treated / control), pooled within-seller variance of each arm, normal quantile.",
+    "day0": "2027-01-04",
+    "window_days": 90
+  },
   "read_on_day": null,
   "extensions_used": 0,
   "metrics": [
@@ -73,15 +80,18 @@
   "kill_criteria": [
     {
       "id": "K1_wrong_fact_spike",
-      "observed": null
+      "observed": null,
+      "readings": null
     },
     {
       "id": "K2_control_contamination",
-      "observed": null
+      "observed": null,
+      "readings": null
     },
     {
       "id": "K3_control_drift",
-      "observed": null
+      "observed": null,
+      "readings": null
     }
   ]
 }

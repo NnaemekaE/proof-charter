@@ -20,6 +20,7 @@
   --chip-synthetic: #fff1db;
   --chip-assumption: #eef3fb;
   --chip-measured: #e8f5ea;
+  --chip-illustrative: #f3eefb;
   --chip-neutral: #f0f0f0;
   --border: #c8c8c8;
 }
@@ -81,6 +82,10 @@
 .charter .chip-measured {
   background: var(--chip-measured);
 }
+.charter .chip-illustrative {
+  background: var(--chip-illustrative);
+  border-style: dashed;
+}
 .charter .chip-neutral {
   background: var(--chip-neutral);
 }
@@ -136,7 +141,7 @@
 }
 .charter .two-col {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: 0.8fr 1.45fr;
   gap: 16px;
 }
 .charter figure {
@@ -149,8 +154,12 @@
   margin: 2px 0 4px;
   padding-left: 18px;
 }
-.charter ul.small {
+.charter ul.small,
+.charter p.small {
   font-size: 11.5px;
+}
+.charter p.small {
+  margin: 2px 0;
 }
 .charter .sigs {
   display: grid;
@@ -189,22 +198,25 @@
   .charter {
     max-width: none;
     padding: 0;
-    font-size: 8.4px;
+    font-size: 9.6px;
     line-height: 1.22;
   }
   .charter h1 {
-    font-size: 13px;
+    font-size: 14px;
     margin: 4px 0 2px;
   }
   .charter h2 {
-    font-size: 9.5px;
+    font-size: 10.5px;
     margin: 6px 0 3px;
   }
   .charter .chip {
-    font-size: 7.5px;
+    font-size: 8.5px;
   }
   .charter .k {
-    font-size: 7px;
+    font-size: 8px;
+  }
+  .charter table.grid {
+    font-size: inherit;
   }
   .charter table.grid th,
   .charter table.grid td,
@@ -214,12 +226,13 @@
   .charter .note,
   .charter .foot,
   .charter ul.small,
+  .charter p.small,
   .charter figcaption,
   .charter .sig .role {
-    font-size: 7.5px;
+    font-size: 8.5px;
   }
   .charter .sigs {
-    margin-top: 14px;
+    margin-top: 8px;
   }
   .charter svg.chart {
     width: 240px;
@@ -247,7 +260,8 @@
 <section class="page page-1" aria-label="Day 90 readout template">
 <div class="chips"><span class="chip chip-neutral">TEMPLATE: filled in on day 90</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
 <h1>Day-90 readout: Pre-meeting account brief (v1)</h1>
-<p class="lede">Charter <code>velocity_example</code>. Metric-set fingerprint <code>eb2efc9d3e1e272fd09e2b0de1e8f36a41c4d62d14415532ecaa99db8baabe29</code>. A readout with a different fingerprint, primary metric, or metric list is rejected (<code>checkReadout</code>). Readout date 2027-04-04.</p>
+<p class="lede">Charter <code>velocity_example</code>. Metric-set fingerprint <code>7f104ffb489aa9d7cd4c9f7d2854a996d860a092f37edd41652dd58805ac53ae</code>. A readout with a different fingerprint, primary metric, metric list, design, or estimator is rejected (<code>checkReadout</code>). Day 0 2027-01-04; readout date 2027-04-04.</p>
+<p><strong>Analysis, fixed on day 0.</strong> Design: Account randomization within seller. Estimator: Treated and control means stratified by seller (weights: share of accounts); relative lift = treated / control - 1. Interval: 90%, Delta method on log(treated / control), pooled within-seller variance of each arm, normal quantile.</p>
 <h2>1. Compared metrics (treated against control)</h2>
 <table class="grid"><thead><tr><th>Metric id</th><th>Name</th><th>Window</th><th>Treated mean</th><th>Control mean</th><th>Relative lift</th><th>90% interval low</th><th>High</th><th>n treated</th><th>n control</th></tr></thead><tbody>
 <tr><td><code>M4_exec_meetings</code> (primary)</td><td>Executive meeting held</td><td>days 1 to 90</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -261,12 +275,12 @@
 <tr><td><code>M3_used_with_customer</code></td><td>Used with the customer</td><td class="blank"></td><td class="blank"></td></tr>
 </tbody></table>
 <h2>3. Guardrails and kill criteria</h2>
-<table class="grid"><thead><tr><th>Id</th><th>What</th><th>Limit</th><th>Observed</th><th>Breached (yes or no)</th></tr></thead><tbody>
+<table class="grid"><thead><tr><th>Id</th><th>What</th><th>Limit</th><th>Observed</th><th>Met (yes or no)</th></tr></thead><tbody>
 <tr><td><code>G1_seller_hours</code></td><td>Seller hours in the workflow</td><td>at most 2 hours per seller per week</td><td class="blank"></td><td class="blank"></td></tr>
 <tr><td><code>G2_wrong_fact_rate</code></td><td>Wrong-fact rate</td><td>at most 0.03 share of reviewed outputs</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td><code>K1_wrong_fact_spike</code></td><td>Wrong-fact rate above the threshold in two consecutive weekly readings.</td><td>above 0.05 share of reviewed outputs</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td><code>K2_control_contamination</code></td><td>Share of control accounts with any workflow run (assignment broken).</td><td>above 0.05 share of control accounts</td><td class="blank"></td><td class="blank"></td></tr>
-<tr><td><code>K3_control_drift</code></td><td>Control-account executive meetings per account, change against the same accounts over the prior 90 days (spillover diagnostic).</td><td>|value| above 0.2 relative change</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>K1_wrong_fact_spike</code> (kill)</td><td>Wrong-fact rate on the weekly quality line. Stop if above 0.05 (share of reviewed outputs) in 2 consecutive weekly readings.</td><td>above 0.05 share of reviewed outputs, 2 weekly readings in a row</td><td class="blank">weekly readings, oldest first:</td><td class="blank"></td></tr>
+<tr><td><code>K2_control_contamination</code> (kill)</td><td>Share of control accounts with any workflow run (assignment broken). Stop if above 0.05 (share of control accounts).</td><td>above 0.05 share of control accounts</td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td><code>K3_control_drift</code> (validity flag)</td><td>Control-account executive meetings per account, change against the same accounts in the same weeks one year earlier (spillover diagnostic). Validity flag if the absolute value is above 0.2 (relative change): blocks Convert, never stops on its own.</td><td>|value| above 0.2 relative change</td><td class="blank"></td><td class="blank"></td></tr>
 </tbody></table>
 <h2>4. Projected revenue (never realized)</h2>
 <p>Projected revenue from the primary metric = (treated mean minus control mean) x treated accounts x projected revenue per unit (USD 7,560). Write it as projected.</p>
@@ -274,7 +288,7 @@
 <ul class="rule">
 <li><strong>Convert</strong>: lift at least +10%, interval lower bound above 0, no guardrail breached.</li>
 <li><strong>Extend</strong> 60 days: lift at least +5%, or a guardrail breached, with an extension left (at most 1).</li>
-<li><strong>Stop</strong>: otherwise, or any kill criterion met.</li>
+<li><strong>Stop</strong>: otherwise, or any kill criterion met. A validity flag blocks Convert (Extend if an extension is left, otherwise Stop) and never stops the proof on its own.</li>
 </ul>
 <p class="decision">Verdict (circle one): Convert / Extend / Stop</p>
 <div class="sigs">

@@ -1,8 +1,15 @@
 {
   "charter_id": "SYNTHETIC_enterprise",
-  "metric_set_sha256": "7db203ee4ea0f702bd3db9f4916ea234fa5521e1c993005acfa7d55ecebaa140",
+  "metric_set_sha256": "c2280d564e444fbd0f27a672781c738910839a6dbf2d057c99ebf8f48afb666d",
   "primary_metric": "M4_exec_meetings",
   "ci_level": 0.9,
+  "analysis": {
+    "design": "within_seller",
+    "estimator": "Treated and control means stratified by seller (weights: share of accounts); relative lift = treated / control - 1.",
+    "interval_method": "Delta method on log(treated / control), pooled within-seller variance of each arm, normal quantile.",
+    "day0": "2027-03-15",
+    "window_days": 90
+  },
   "read_on_day": null,
   "extensions_used": 0,
   "metrics": [
@@ -73,15 +80,18 @@
   "kill_criteria": [
     {
       "id": "K1_wrong_fact_spike",
-      "observed": null
+      "observed": null,
+      "readings": null
     },
     {
       "id": "K2_control_contamination",
-      "observed": null
+      "observed": null,
+      "readings": null
     },
     {
       "id": "K3_control_drift",
-      "observed": null
+      "observed": null,
+      "readings": null
     }
   ]
 }
