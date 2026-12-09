@@ -26,6 +26,16 @@ export function signedPct(x: number, digits = 0): string {
   return x >= 0 ? `+${v}%` : `${v}%`;
 }
 
+/**
+ * A null-effect lift in the unit its producer states: a relative lift prints as a percent
+ * (0.33 is +33%), an absolute win-rate difference as percentage points (0.03 is +3.0 pp).
+ */
+export function fmtLift(x: number, unit: 'relative' | 'absolute', digits = 1): string {
+  if (unit === 'relative') return signedPct(x, digits);
+  const v = (100 * x).toFixed(digits);
+  return `${x >= 0 ? '+' : ''}${v} pp`;
+}
+
 export function money(x: number, currency: string): string {
   return `${currency} ${groupDigits(x)}`;
 }

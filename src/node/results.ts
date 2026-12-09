@@ -5,10 +5,11 @@ import { closedFormPower, simulatePower } from '../model/power.ts';
 import type { CharterModel } from '../model/charter.ts';
 import { DESIGN_NAMES } from '../model/design.ts';
 import type { NullEffectPanel } from '../model/nullEffect.ts';
-import { groupDigits, mdeText, num, pct, signedPct } from '../charter/format.ts';
+import { fmtLift, groupDigits, mdeText, num, pct, signedPct } from '../charter/format.ts';
 import {
   chosenDealWonDesign,
   detectabilitySummary,
+  liftMeaning,
   mdeVerdict,
   scenarioLabel,
   syntheticTeam,
@@ -312,8 +313,10 @@ export function resultsBlock(
       typeof d.params['interval_definition'] === 'string'
         ? d.params['interval_definition']
         : 'not defined by the producer';
+    const u = nullEffect.unit;
+    const p = nullEffect.provenance;
     out.push(
-      `SYNTHETIC, imported from backcast at ${nullEffect.provenance.producer_git_sha ?? 'unknown'} (generator ${d.generator_git_sha}, seed ${d.seed}): when the true effect is 0, naive touched versus untouched reports an average lift of ${signedPct(d.naive_touched_vs_untouched_lift, 1)}; range ${signedPct(d.ci_low, 1)} to ${signedPct(d.ci_high, 1)} (${def}); ${groupDigits(d.n_accounts)} accounts, ${groupDigits(d.n_runs)} runs.`,
+      `SYNTHETIC, imported from backcast commit ${p.producer_git_sha ?? 'unknown'} (\`${p.producer_path}\`, sha256 ${p.file_sha256}; generator ${d.generator_git_sha}, seed ${d.seed}): when the true effect is 0, naive touched versus untouched reports an average ${u === 'relative' ? 'relative lift' : 'win-rate difference'} of ${fmtLift(d.naive_touched_vs_untouched_lift, u)} (${liftMeaning(u)}, as the producer's \`params.lift_unit\` states); range ${fmtLift(d.ci_low, u)} to ${fmtLift(d.ci_high, u)} (${def}); ${groupDigits(d.n_accounts)} accounts, ${groupDigits(d.n_runs)} runs.`,
     );
   } else {
     out.push(`Result pending import from backcast (${nullEffect.reason}).`);

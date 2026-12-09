@@ -5,7 +5,7 @@
 import type { NullEffectPanel } from '../model/nullEffect.ts';
 import type { PowerCell, PowerTable } from '../model/charter.ts';
 import type { CharterInput } from '../model/schema.ts';
-import { esc, signedPct } from './format.ts';
+import { esc, fmtLift, signedPct } from './format.ts';
 
 export const COLUMN_LABELS: Record<PowerCell['column'], string> = {
   within_seller: 'Within seller',
@@ -15,11 +15,19 @@ export const COLUMN_LABELS: Record<PowerCell['column'], string> = {
 };
 
 /** Dot-and-whisker chart of the naive lift against a true effect of zero. */
-export function nullEffectChart(panel: NullEffectPanel, width = 320, height = 124): string {
+export function nullEffectChart(panel: NullEffectPanel, width = 320, height = 136): string {
   const left = 16;
   const right = width - 16;
-  const axisY = height - 26;
-  const title = 'SYNTHETIC: naive lift when the true effect is 0';
+  // Tick labels sit just under the axis; the legend gets its own line below them, so the two
+  // never overlap at this width.
+  const axisY = height - 38;
+  const noun =
+    panel.status !== 'imported'
+      ? 'lift'
+      : panel.unit === 'relative'
+        ? 'relative lift'
+        : 'win-rate difference';
+  const title = `SYNTHETIC: naive ${noun} when the true effect is 0`;
   const head = `<text x="0" y="11" font-size="10" font-weight="600" fill="var(--ink, #191919)">${esc(title)}</text>`;
   if (panel.status !== 'imported') {
     const x0 = left + 0.3 * (right - left);
@@ -34,6 +42,7 @@ ${head}
 </svg>`;
   }
   const d = panel.data;
+  const f = (v: number, digits = 1): string => fmtLift(v, panel.unit, digits);
   const def = typeof d.params['interval_definition'] === 'string';
   const whisker = def ? 'whiskers: middle 95% of runs' : 'whiskers: range reported by the producer';
   const lo = Math.min(0, d.ci_low, d.naive_touched_vs_untouched_lift);
@@ -49,11 +58,11 @@ ${head}
 <line x1="${x(0).toFixed(1)}" y1="24" x2="${x(0).toFixed(1)}" y2="${axisY}" stroke="var(--reference, #191919)" stroke-width="1"/>
 <text x="${(x(0) + 4).toFixed(1)}" y="32" font-size="10" fill="var(--ink-secondary, #545454)">true effect 0</text>
 <line x1="${x(d.ci_low).toFixed(1)}" y1="${yDot}" x2="${x(d.ci_high).toFixed(1)}" y2="${yDot}" stroke="var(--series, #2370cd)" stroke-width="2" stroke-linecap="round"/>
-<circle cx="${x(d.naive_touched_vs_untouched_lift).toFixed(1)}" cy="${yDot}" r="5" fill="var(--series, #2370cd)" stroke="var(--surface, #ffffff)" stroke-width="2"><title>average lift ${signedPct(d.naive_touched_vs_untouched_lift, 1)} (${esc(whisker)}: ${signedPct(d.ci_low, 1)} to ${signedPct(d.ci_high, 1)})</title></circle>
-<text x="${x(d.naive_touched_vs_untouched_lift).toFixed(1)}" y="${yDot - 10}" font-size="11" text-anchor="middle" fill="var(--ink, #191919)">${signedPct(d.naive_touched_vs_untouched_lift, 1)}</text>
-<text x="${left}" y="${axisY + 16}" font-size="10" fill="var(--ink-secondary, #545454)">${signedPct(lo - pad, 0)}</text>
-<text x="${(left + right) / 2}" y="${axisY + 16}" font-size="9" text-anchor="middle" fill="var(--ink-secondary, #545454)">dot: average over runs; ${esc(whisker)}</text>
-<text x="${right}" y="${axisY + 16}" font-size="10" text-anchor="end" fill="var(--ink-secondary, #545454)">${signedPct(hi + pad, 0)}</text>
+<circle cx="${x(d.naive_touched_vs_untouched_lift).toFixed(1)}" cy="${yDot}" r="5" fill="var(--series, #2370cd)" stroke="var(--surface, #ffffff)" stroke-width="2"><title>average ${noun} ${f(d.naive_touched_vs_untouched_lift)} (${esc(whisker)}: ${f(d.ci_low)} to ${f(d.ci_high)})</title></circle>
+<text x="${x(d.naive_touched_vs_untouched_lift).toFixed(1)}" y="${yDot - 10}" font-size="11" text-anchor="middle" fill="var(--ink, #191919)">${f(d.naive_touched_vs_untouched_lift)}</text>
+<text x="${left}" y="${axisY + 14}" font-size="10" fill="var(--ink-secondary, #545454)">${f(lo - pad, 0)}</text>
+<text x="${right}" y="${axisY + 14}" font-size="10" text-anchor="end" fill="var(--ink-secondary, #545454)">${f(hi + pad, 0)}</text>
+<text x="${(left + right) / 2}" y="${axisY + 30}" font-size="9" text-anchor="middle" fill="var(--ink-secondary, #545454)">dot: average over runs; ${esc(whisker)}</text>
 </svg>`;
 }
 

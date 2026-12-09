@@ -22,9 +22,11 @@
     "seed": { "type": "integer" },
     "params": {
       "type": "object",
-      "description": "Generator settings. When present, lift_definition and interval_definition say what the lift and the ci_low to ci_high range mean; the panel prints interval_definition.",
+      "description": "Generator settings. lift_unit is required and must begin with \"relative\" (touched win rate divided by untouched, minus 1) or \"absolute\" (touched win rate minus untouched); the panel prints the lift in that unit. lift_definition, when present, must not name the other unit. interval_definition says what the ci_low to ci_high range means; the panel prints it.",
+      "required": ["lift_unit"],
       "properties": {
         "lift_definition": { "type": "string" },
+        "lift_unit": { "type": "string", "pattern": "^(relative|absolute)\\b" },
         "interval_definition": { "type": "string" }
       }
     },

@@ -1,0 +1,10 @@
+{
+  "status": "IMPORTED",
+  "producer_repo": "backcast",
+  "producer_path": "exports/null_effect.json",
+  "producer_git_sha": "41e07bebfda200d8295590ffce786bba7b50e584",
+  "file_sha256": "197a40ab208b821cba3a7fbb7cf1c8ec7f54c2646e8c2a2b4df342ccb74d0319",
+  "imported_at_utc": "2026-12-09T07:24:50Z",
+  "importer": "scripts/import-null-effect.ts",
+  "note": "Copied byte for byte from the committed producer file. SYNTHETIC."
+}

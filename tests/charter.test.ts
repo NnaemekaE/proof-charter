@@ -132,7 +132,7 @@ describe('the charter page', () => {
     expect(page).toMatch(/K1_wrong_fact_spike[^<]*in 2 consecutive weekly readings/);
   });
 
-  it('an imported null-effect panel says "average lift" and prints the interval definition', () => {
+  it('an imported null-effect panel says "average relative lift", names the producer commit, and prints the interval definition', () => {
     const text = readFileSync(join(REPO, NULL_EFFECT_FIXTURE_PATH), 'utf8');
     const prov = JSON.stringify({
       status: 'IMPORTED',
@@ -152,7 +152,9 @@ describe('the charter page', () => {
       numbersLabel: 'ILLUSTRATIVE',
       numbersNote: ILLUSTRATIVE_NOTE,
     });
-    expect(page).toContain('reports an average lift of +20.0%');
+    expect(page).toContain('reports an average relative lift of +20.0%');
+    expect(page).toContain('not percentage points');
+    expect(page).toContain('imported from backcast abc1234 (generator 0000000)');
     expect(page).toContain('FIXTURE placeholder: 2.5th and 97.5th percentiles of the per-run lift');
     expect(page).toContain('whiskers: middle 95% of runs');
     expect(page).not.toContain('Result pending import');

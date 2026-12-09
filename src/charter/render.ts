@@ -5,13 +5,13 @@ import type { CharterModel, PowerCell } from '../model/charter.ts';
 import { ANALYSIS_SPEC } from '../model/decision.ts';
 import { DESIGN_NAMES, SPILLOVER_NOTES } from '../model/design.ts';
 import { addDays } from '../model/fiscal.ts';
-import type { NullEffectPanel } from '../model/nullEffect.ts';
+import type { LiftUnit, NullEffectPanel } from '../model/nullEffect.ts';
 import type { DecisionOc } from '../model/power.ts';
 import type { DesignId } from '../model/schema.ts';
 import { OBSERVABLE_SHARE, PARTLY_OBSERVABLE_SHARE } from '../model/velocity.ts';
 import { SMD_FLAG, SHARE_FLAG_PP } from '../model/assign.ts';
 import { COLUMN_LABELS, nullEffectChart } from './charts.ts';
-import { esc, groupDigits, mdeText, money, num, pct, signedPct } from './format.ts';
+import { esc, fmtLift, groupDigits, mdeText, money, num, pct, signedPct } from './format.ts';
 import { paletteCss } from './palette.ts';
 
 export interface RenderOptions {
@@ -198,17 +198,31 @@ export function decisionOcText(
   return `<span class="k">What the rule does (${label}, simulated, no guardrail or kill criterion firing):</span> if the tool does nothing: ${ocShare(zero)}.${atHyp}`;
 }
 
-/** The null-effect sentence: an average with its run-to-run spread, or a plain pending note. */
+/** What the null-effect lift is, in words, for the unit its producer states. */
+export function liftMeaning(unit: LiftUnit): string {
+  return unit === 'relative'
+    ? 'touched win rate divided by untouched, minus 1: a relative lift, not percentage points'
+    : 'touched win rate minus untouched, in percentage points';
+}
+
+/**
+ * The null-effect sentence: an average with its run-to-run spread, in the producer's unit, with
+ * the producer commit it was imported from; or a plain pending note.
+ */
 export function nullEffectText(ne: NullEffectPanel): string {
   if (ne.status !== 'imported')
     return 'Result pending import from backcast: when the tool does nothing, how big a lift does touched versus untouched report? The SYNTHETIC generator output has not been imported yet.';
   const d = ne.data;
+  const u = ne.unit;
+  const noun = u === 'relative' ? 'relative lift' : 'win-rate difference';
   const def =
     typeof d.params['interval_definition'] === 'string' ? d.params['interval_definition'] : null;
+  const range = `${fmtLift(d.ci_low, u)} to ${fmtLift(d.ci_high, u)}`;
   const spread = def
-    ? `${signedPct(d.ci_low, 1)} to ${signedPct(d.ci_high, 1)}: ${esc(def)}`
-    : `${signedPct(d.ci_low, 1)} to ${signedPct(d.ci_high, 1)}; the producer does not say how this range is defined`;
-  return `When the tool does nothing, touched versus untouched reports an average lift of ${signedPct(d.naive_touched_vs_untouched_lift, 1)} (${spread}; ${groupDigits(d.n_accounts)} accounts, ${groupDigits(d.n_runs)} runs, generator ${esc(d.generator_git_sha.slice(0, 12))}). SYNTHETIC. A control arm removes this bias; a touched versus untouched comparison does not.`;
+    ? `${range}: ${esc(def)}`
+    : `${range}; the producer does not say how this range is defined`;
+  const producer = (ne.provenance.producer_git_sha ?? 'unknown').slice(0, 7);
+  return `When the tool does nothing, touched versus untouched still reports an average ${noun} of ${fmtLift(d.naive_touched_vs_untouched_lift, u)} (${liftMeaning(u)}). Range ${spread}; ${groupDigits(d.n_accounts)} accounts, ${groupDigits(d.n_runs)} runs. SYNTHETIC, imported from backcast ${esc(producer)} (generator ${esc(d.generator_git_sha.slice(0, 7))}). A control arm removes this bias; a touched versus untouched comparison does not.`;
 }
 
 function page1(model: CharterModel, opts: RenderOptions): string {

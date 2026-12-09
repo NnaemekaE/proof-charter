@@ -4,8 +4,34 @@
 // provenance stamp. Until that import exists the panel says the result is pending import.
 // ci_low and ci_high are whatever the producer says they are (params.interval_definition): for
 // backcast, a spread of per-run lifts, not a confidence interval of the mean.
+//
+// The unit of the lift is read from the producer, never assumed. params.lift_unit must begin
+// with "relative" (touched win rate divided by untouched, minus 1; 0.2 means +20%) or
+// "absolute" (touched win rate minus untouched; 0.02 means +2 percentage points). backcast
+// exports a RELATIVE lift. A file that does not state its unit, or whose lift_definition
+// contradicts its lift_unit, is rejected, so the panel can never print the wrong unit.
 
 import { sha256Text } from './sha256.ts';
+
+export type LiftUnit = 'relative' | 'absolute';
+
+/** The unit a lift_unit string states: it must begin with "relative" or "absolute". */
+export const LIFT_UNIT_PATTERN = /^(relative|absolute)\b/;
+
+/** The unit a free-text lift_definition names in its first word, if any (case-insensitive). */
+function unitInDefinition(def: unknown): LiftUnit | null {
+  if (typeof def !== 'string') return null;
+  const m = /^\s*(relative|absolute)\b/i.exec(def);
+  return m ? (m[1]!.toLowerCase() as LiftUnit) : null;
+}
+
+/** The lift's unit as the producer states it in params.lift_unit (null when not stated). */
+export function liftUnit(params: Record<string, unknown>): LiftUnit | null {
+  const u = params['lift_unit'];
+  if (typeof u !== 'string') return null;
+  const m = LIFT_UNIT_PATTERN.exec(u);
+  return m ? (m[1] as LiftUnit) : null;
+}
 
 export interface NullEffect {
   generator_git_sha: string;
@@ -34,7 +60,7 @@ export interface NullEffectProvenance {
 
 export type NullEffectPanel =
   | { status: 'pending import'; reason: string }
-  | { status: 'imported'; data: NullEffect; provenance: NullEffectProvenance };
+  | { status: 'imported'; data: NullEffect; provenance: NullEffectProvenance; unit: LiftUnit };
 
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const isInt = (x: unknown): x is number => isNum(x) && Number.isInteger(x);
@@ -52,11 +78,18 @@ export function validateNullEffect(x: unknown): string[] {
   if (!isInt(o['seed'])) e.push('seed must be an integer');
   if (typeof o['params'] !== 'object' || o['params'] === null || Array.isArray(o['params']))
     e.push('params must be an object');
-  else
-    for (const k of ['lift_definition', 'interval_definition']) {
-      const v = (o['params'] as Record<string, unknown>)[k];
+  else {
+    const params = o['params'] as Record<string, unknown>;
+    for (const k of ['lift_definition', 'lift_unit', 'interval_definition']) {
+      const v = params[k];
       if (v !== undefined && typeof v !== 'string') e.push(`params.${k} must be a string`);
     }
+    const unit = liftUnit(params);
+    if (unit === null) e.push('params.lift_unit must begin with "relative" or "absolute"');
+    const named = unitInDefinition(params['lift_definition']);
+    if (unit !== null && named !== null && named !== unit)
+      e.push(`params.lift_definition says ${named} but params.lift_unit says ${unit}`);
+  }
   if (o['true_effect'] !== 0) e.push('true_effect must be 0');
   for (const k of ['naive_touched_vs_untouched_lift', 'ci_low', 'ci_high'])
     if (!isNum(o[k])) e.push(`${k} must be a number`);
@@ -93,5 +126,7 @@ export function resolveNullEffect(
     return { status: 'pending import', reason: 'file sha256 does not match its provenance stamp' };
   const errors = validateNullEffect(data);
   if (errors.length) return { status: 'pending import', reason: `invalid: ${errors.join('; ')}` };
-  return { status: 'imported', data: data as NullEffect, provenance: prov };
+  const d = data as NullEffect;
+  // validateNullEffect has already required a stated unit.
+  return { status: 'imported', data: d, provenance: prov, unit: liftUnit(d.params)! };
 }

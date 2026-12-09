@@ -17,7 +17,7 @@ The matching day-90 readout is [`charters/SYNTHETIC_enterprise.readout.html`](ch
 | Label | Meaning here |
 |---|---|
 | MEASURED | Simulation outputs (power, MDE, and what the decision rule does) produced by `npm run results`, with seed, code SHA, and UTC time on each committed charter and in [RESULTS.md](RESULTS.md). Closed-form columns are arithmetic, not MEASURED. Nothing else is MEASURED. |
-| SYNTHETIC | Generated data or a result on generated data: the enterprise scenario, the made-up team behind the velocity example, the sample account list, and the null-effect panel once imported. Files carry SYNTHETIC in their names. |
+| SYNTHETIC | Generated data or a result on generated data: the enterprise scenario, the made-up team behind the velocity example, the sample account list, and the null-effect panel (imported from backcast). Files carry SYNTHETIC in their names. |
 | ASSUMPTION | Every input: funnel, cycle model, ICC, conversions, hypothesized lifts, thresholds. The velocity example is an ASSUMPTION scenario: its numbers (win rate 21% to 25%, cycle 7 to 5 months) follow a public illustrative velocity example and are not attributed here; its team comes from the defaults, so its charter also carries a SYNTHETIC team label. |
 | ILLUSTRATIVE | Numbers computed live on the page or by `render-charter`. They are not committed results. |
 | DRAFT v0.1 | The charter format itself. Both sides review it before anyone signs. |
@@ -157,7 +157,7 @@ Result pending import from backcast (no import yet: `npm run import` reads expor
 4. **Design recommender.** Randomization within seller, seller clusters, or a stepped rollout, each with its power cost and holdout cost. Spillover is written down in both directions with its diagnostic. A fiscal-calendar check flags windows that straddle a quarter end.
 5. **Power and MDE by seeded simulation** for binary and count outcomes, with and without seller clustering, per rung and design, all on one relative window scale. Verdicts read "MDE X; detectable only if the true lift is at least X". New-pipeline wins get an earliest readout month instead.
 6. **What the decision rule does.** The share of simulated proofs that end Convert, Extend, or Stop when the tool does nothing and when the hypothesized lift is real, using the estimator and interval the readout must use.
-7. **Null-effect panel.** When the tool does nothing, how big a lift does touched versus untouched still report? The number comes from the sibling repository `backcast`; until it is imported the panel says the result is pending import.
+7. **Null-effect panel.** When the tool does nothing, how big a lift does touched versus untouched still report? The number comes from the sibling repository `backcast`, copied from one of its commits with that commit's SHA and the file's sha256. It is a relative lift (touched win rate divided by untouched, minus 1), as backcast's `params.lift_unit` states, so it prints as a percent, not in percentage points. Without an import the panel says the result is pending import.
 8. **Assignment file** with a balance table, built in the browser.
 9. **Day-0 freeze checklist**, so nobody re-baselines later.
 10. **Decision rule** written before day 0: Convert, Extend, or Stop, with guardrails, kill criteria, and validity flags. `decide()` applies it to a filled readout and refuses one whose metric set, design, or estimator does not match.
