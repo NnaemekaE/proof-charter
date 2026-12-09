@@ -103,8 +103,8 @@ export function plainSummary(model: CharterModel): string {
       const hyp =
         r.hypothesizedLift === null ? '' : ` (hypothesized ${signedPct(r.hypothesizedLift)})`;
       return c.mde === null
-        ? `${r.rung.name.toLowerCase()} is not readable at any lift up to ${signedPct(c.cap)}${hyp}`
-        : `${r.rung.name.toLowerCase()} is readable only if its true lift is at least ${signedPct(c.mde)}${hyp}`;
+        ? `${r.rung.name.toLowerCase()} is not detectable at any lift up to ${signedPct(c.cap)}${hyp}`
+        : `${r.rung.name.toLowerCase()} is detectable only if its true lift is at least ${signedPct(c.mde)}${hyp}`;
     })
     .filter((x): x is string => x !== null);
   const primary = model.power.cells.find(
@@ -115,8 +115,8 @@ export function plainSummary(model: CharterModel): string {
   const wins = model.power.dealWon.find((d) => d.design === chosenDealWonDesign(model));
   const winsLine = wins
     ? wins.earliestMonth === null
-      ? ` Wins on new pipeline are not readable at the hypothesized lift within ${input.power.max_readout_month} months.`
-      : ` Wins on new pipeline become readable at month ${wins.earliestMonth}.`
+      ? ` Wins on new pipeline are not detectable at the hypothesized lift within ${input.power.max_readout_month} months.`
+      : ` Wins on new pipeline become detectable at month ${wins.earliestMonth}.`
     : '';
   const zeroLine = zero
     ? ` If the tool does nothing, the pre-agreed rule still says Convert ${pct(zero.convert, 0)} of the time.`
