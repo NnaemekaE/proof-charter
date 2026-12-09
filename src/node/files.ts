@@ -96,7 +96,7 @@ export function renderScenario(
 }
 
 export const MEASURED_NOTE =
-  'Power and MDE are MEASURED by `npm run results`: seed, code SHA, and UTC time are in the label at the top; RESULTS.md has the full provenance.';
+  'MEASURED by `npm run results` (seed, code SHA, and time in the label at the top; full provenance in RESULTS.md).';
 export const ILLUSTRATIVE_NOTE =
   'Power and MDE were computed by render-charter from these inputs: ILLUSTRATIVE, not a committed result.';
 

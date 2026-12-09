@@ -53,7 +53,7 @@ function chips(model: CharterModel, opts: RenderOptions): string {
   out.push('<span class="chip chip-assumption">ASSUMPTION inputs</span>');
   const cls = opts.numbersLabel === 'MEASURED' ? 'chip-measured' : 'chip-illustrative';
   const stamp = opts.stamp
-    ? `, code ${esc(opts.stamp.sha.slice(0, 12))}, ${esc(opts.stamp.utc)}`
+    ? `, code ${esc(opts.stamp.sha.slice(0, 7))}, ${esc(opts.stamp.utc)}`
     : '';
   out.push(
     `<span class="chip ${cls}">${opts.numbersLabel}: power and MDE, seed ${model.power.seed}, ${groupDigits(model.power.runs)} runs${stamp}</span>`,

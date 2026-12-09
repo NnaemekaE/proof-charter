@@ -122,8 +122,8 @@ describe('the charter page', () => {
       numbersNote: 'n',
       stamp: { sha: 'abcdef0123456789', utc: '2027-01-01T00:00:00Z' },
     };
-    expect(renderCharterHtml(m, opts)).toContain('code abcdef012345, 2027-01-01T00:00:00Z');
-    expect(renderCharterMarkdown(m, opts)).toContain('code abcdef012345, 2027-01-01T00:00:00Z');
+    expect(renderCharterHtml(m, opts)).toContain('code abcdef0, 2027-01-01T00:00:00Z');
+    expect(renderCharterMarkdown(m, opts)).toContain('code abcdef0, 2027-01-01T00:00:00Z');
   });
 
   it('K3 is a validity flag and K1 needs two weekly readings', () => {

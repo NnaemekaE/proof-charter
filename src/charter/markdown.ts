@@ -44,7 +44,7 @@ export function renderCharterMarkdown(model: CharterModel, opts: RenderOptions):
         ? 'SYNTHETIC team: population and ladder are documented defaults'
         : null,
     'ASSUMPTION inputs',
-    `${opts.numbersLabel}: power and MDE, seed ${model.power.seed}, ${groupDigits(model.power.runs)} runs${opts.stamp ? `, code ${opts.stamp.sha.slice(0, 12)}, ${opts.stamp.utc}` : ''}`,
+    `${opts.numbersLabel}: power and MDE, seed ${model.power.seed}, ${groupDigits(model.power.runs)} runs${opts.stamp ? `, code ${opts.stamp.sha.slice(0, 7)}, ${opts.stamp.utc}` : ''}`,
     'NOT A CLAIM',
   ].filter((x): x is string => x !== null);
   const out: string[] = [];
