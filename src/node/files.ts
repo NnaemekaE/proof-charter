@@ -10,6 +10,7 @@ import { resolveNullEffect, type NullEffectPanel } from '../model/nullEffect.ts'
 import type { CharterInput } from '../model/schema.ts';
 import { renderCharterHtml } from '../charter/render.ts';
 import { renderReadoutHtml } from '../charter/readout.ts';
+import { renderCharterMarkdown } from '../charter/markdown.ts';
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -50,6 +51,7 @@ export function readNullEffectPanel(root = REPO): NullEffectPanel {
 export interface RenderedScenario {
   model: CharterModel;
   charterHtml: string;
+  charterMd: string;
   readoutHtml: string;
   readoutJson: string;
 }
@@ -65,6 +67,7 @@ export function renderScenario(
     seed?: number;
     numbersLabel: 'MEASURED' | 'ILLUSTRATIVE';
     numbersNote: string;
+    stamp?: { sha: string; utc: string };
   },
 ): RenderedScenario {
   const runs = opts.runs ?? input.power.runs;
@@ -76,27 +79,36 @@ export function renderScenario(
     modelCache.set(key, model);
   }
   const css = readCss();
+  const renderOpts = {
+    css,
+    nullEffect: readNullEffectPanel(),
+    numbersLabel: opts.numbersLabel,
+    numbersNote: opts.numbersNote,
+    ...(opts.stamp ? { stamp: opts.stamp } : {}),
+  };
   return {
     model,
-    charterHtml: renderCharterHtml(model, {
-      css,
-      nullEffect: readNullEffectPanel(),
-      numbersLabel: opts.numbersLabel,
-      numbersNote: opts.numbersNote,
-    }),
+    charterHtml: renderCharterHtml(model, renderOpts),
+    charterMd: renderCharterMarkdown(model, renderOpts),
     readoutHtml: renderReadoutHtml(model, css),
     readoutJson: `${JSON.stringify(model.readout, null, 2)}\n`,
   };
 }
 
 export const MEASURED_NOTE =
-  'Power and MDE are MEASURED by `npm run results`; the seed is above and the git SHA is in RESULTS.md.';
+  'Power and MDE are MEASURED by `npm run results`: seed, code SHA, and UTC time are in the label at the top; RESULTS.md has the full provenance.';
 export const ILLUSTRATIVE_NOTE =
   'Power and MDE were computed by render-charter from these inputs: ILLUSTRATIVE, not a committed result.';
 
-export function outputNames(id: string): { charter: string; readout: string; template: string } {
+export function outputNames(id: string): {
+  charter: string;
+  charterMd: string;
+  readout: string;
+  template: string;
+} {
   return {
     charter: `${id}.charter.html`,
+    charterMd: `${id}.charter.md`,
     readout: `${id}.readout.html`,
     template: `${id}.readout_template.json`,
   };

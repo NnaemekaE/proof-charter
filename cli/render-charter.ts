@@ -2,7 +2,8 @@
 //
 //   node cli/render-charter.ts <scenario.yaml> [more.yaml ...] [--out DIR] [--runs N] [--seed S]
 //
-// Writes <id>.charter.html, <id>.readout.html, and <id>.readout_template.json into DIR
+// Writes <id>.charter.html, <id>.charter.md, <id>.readout.html, and <id>.readout_template.json
+// into DIR
 // (default .tmp/charters). Numbers rendered here are ILLUSTRATIVE; the committed, MEASURED
 // charters come from `npm run results`.
 
@@ -59,10 +60,11 @@ for (const f of files) {
     });
     const n = outputNames(input.id);
     writeFileSync(join(out, n.charter), r.charterHtml);
+    writeFileSync(join(out, n.charterMd), r.charterMd);
     writeFileSync(join(out, n.readout), r.readoutHtml);
     writeFileSync(join(out, n.template), r.readoutJson);
     console.log(
-      `${f}: wrote ${n.charter}, ${n.readout}, ${n.template} to ${out} (${((Date.now() - t0) / 1000).toFixed(1)} s, seed ${r.model.power.seed}, ${r.model.power.runs} runs)`,
+      `${f}: wrote ${n.charter}, ${n.charterMd}, ${n.readout}, ${n.template} to ${out} (${((Date.now() - t0) / 1000).toFixed(1)} s, seed ${r.model.power.seed}, ${r.model.power.runs} runs)`,
     );
   } catch (e) {
     failed = true;
