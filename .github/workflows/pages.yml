@@ -1,6 +1,8 @@
 name: pages
 
 # Manual only. The site in site/ is committed and opens from disk; publishing it is a choice.
+# The published folder holds the live page, the committed MEASURED charters, and RESULTS.md,
+# so the links on the page work there too.
 on:
   workflow_dispatch:
 
@@ -16,21 +18,28 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Check the committed site is current
+      - name: Check the committed site and charters are current
         run: npm run check:drift
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Stage the page, the charters, and RESULTS.md
+        run: |
+          mkdir -p .tmp/pages
+          cp -R site/. .tmp/pages/
+          cp -R charters .tmp/pages/charters
+          cp RESULTS.md .tmp/pages/RESULTS.md
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: .tmp/pages
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

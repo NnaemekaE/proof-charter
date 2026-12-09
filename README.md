@@ -2,23 +2,23 @@
 
 **The decision this supports: what will this proof of value be judged on, by whom, and which result means stop?**
 
-A 90-day AI proof of value in a sales team usually ends with an argument about the baseline. This repository builds the one page a CRO and a CFO sign on day 0 instead: which rung of the leading-indicator ladder can move by day 90 and which only later, against which control, with how much statistical power, and which result means Convert, Extend, or Stop. It explores problems in GTM decision systems. NOT A CLAIM: nothing here describes any vendor's product, proof-of-value process, data, or contract terms.
+A 90-day AI proof of value in a sales team often ends with an argument about the baseline. This repository builds the one page a CRO and a CFO sign on day 0 instead: which rung of the leading-indicator ladder can move by day 90 and which only later, against which control, with how much statistical power, and which result means Convert, Extend, or Stop. It explores problems in GTM decision systems. NOT A CLAIM: nothing here describes any vendor's product, proof-of-value process, data, or contract terms.
 
 ## The 2-minute artifact
 
-1. Open [`charters/SYNTHETIC_enterprise.charter.html`](charters/SYNTHETIC_enterprise.charter.html) in a browser and print it. Page 1 is the charter: header (workflow, accounts, dates, design), the ladder with windows and sources of truth, the minimum detectable effect (MDE) table, the null-effect panel, the decision rule, and three signature lines (CRO, CFO, vendor proof lead). The annex holds the velocity decomposition, the window check, the design comparison with spillover notes, the fiscal-calendar check, the day-0 freeze checklist, and the method.
-2. Open [`site/index.html`](site/index.html) straight from disk (no server, no install). Move the **Accounts in the proof** slider and watch the MDE chart and the charter recompute. Power is simulated in a Web Worker in your browser.
-3. Paste an account list into section 3 of the page (or load the SYNTHETIC sample) to get a seeded, stratified assignment file and its balance table. Nothing leaves the page.
+1. Read [`charters/SYNTHETIC_enterprise.charter.md`](charters/SYNTHETIC_enterprise.charter.md): page 1 of the charter, rendered on the code host. It has the header (workflow, accounts, dates, design), the ladder with windows and sources of truth, the minimum detectable effect (MDE) table with a plain verdict per rung, the null-effect panel, the decision rule with what it does when the tool does nothing, and three signature lines (CRO, CFO, vendor proof lead).
+2. To print it, download [`charters/SYNTHETIC_enterprise.charter.html`](charters/SYNTHETIC_enterprise.charter.html) and open it in a browser (a code host shows .html files as source). Page 1 fits one Letter page. The annex holds the velocity decomposition, the window check, the design comparison with spillover notes, the fiscal-calendar check, the day-0 freeze checklist, and the method.
+3. Open [`site/index.html`](site/index.html) from a clone, straight from disk (no server, no install). The answer for the current inputs sits at the top. Move the **Accounts in the proof** slider and watch the MDE chart and the charter recompute; power is simulated in a Web Worker in your browser. Paste an account list into section 3 (or load the SYNTHETIC sample) to get a seeded, stratified assignment file and its balance table. Nothing leaves the page.
 
-The matching day-90 readout is [`charters/SYNTHETIC_enterprise.readout.html`](charters/SYNTHETIC_enterprise.readout.html), with a machine-readable template in [`charters/SYNTHETIC_enterprise.readout_template.json`](charters/SYNTHETIC_enterprise.readout_template.json). The readout repeats the charter's metric ids and a fingerprint of the metric set, so it cannot swap metrics after the fact.
+The matching day-90 readout is [`charters/SYNTHETIC_enterprise.readout.html`](charters/SYNTHETIC_enterprise.readout.html), with a machine-readable template in [`charters/SYNTHETIC_enterprise.readout_template.json`](charters/SYNTHETIC_enterprise.readout_template.json). The readout repeats the charter's metric ids, design, estimator, and a fingerprint of the metric set, so a readout that swaps metrics or changes the analysis after the fact is rejected (`checkReadout`, `decide()`).
 
 ## Labels
 
 | Label | Meaning here |
 |---|---|
-| MEASURED | Simulation outputs (power and MDE) produced by `npm run results`, with seed, git SHA, and UTC time in [RESULTS.md](RESULTS.md). Nothing else is MEASURED. |
-| SYNTHETIC | Generated data or a result on generated data: the enterprise scenario, the sample account list, and the null-effect panel once imported. Files carry SYNTHETIC in their names. |
-| ASSUMPTION | Every input: funnel, cycle model, ICC, conversions, thresholds. The velocity example is an ASSUMPTION scenario: an illustrative velocity example (win rate 21% to 25%, cycle 7 to 5 months), attributed to no person or company. |
+| MEASURED | Simulation outputs (power, MDE, and what the decision rule does) produced by `npm run results`, with seed, code SHA, and UTC time on each committed charter and in [RESULTS.md](RESULTS.md). Closed-form columns are arithmetic, not MEASURED. Nothing else is MEASURED. |
+| SYNTHETIC | Generated data or a result on generated data: the enterprise scenario, the made-up team behind the velocity example, the sample account list, and the null-effect panel once imported. Files carry SYNTHETIC in their names. |
+| ASSUMPTION | Every input: funnel, cycle model, ICC, conversions, hypothesized lifts, thresholds. The velocity example is an ASSUMPTION scenario: its numbers (win rate 21% to 25%, cycle 7 to 5 months) follow a public illustrative velocity example and are not attributed here; its team comes from the defaults, so its charter also carries a SYNTHETIC team label. |
 | ILLUSTRATIVE | Numbers computed live on the page or by `render-charter`. They are not committed results. |
 | DRAFT v0.1 | The charter format itself. Both sides review it before anyone signs. |
 | NOT A CLAIM | No statement about any vendor's product, process, or terms. |
@@ -113,6 +113,41 @@ Complete randomization of accounts, two-sided Wald z test, alpha 0.05, seed 1, 4
 pending import: no import yet: run `npm run import` once backcast publishes exports/null_effect.json.
 <!-- results:end -->
 
+## What the charter computes
+
+1. **Velocity decomposition.** Opportunities x win rate x deal size / cycle length, target over baseline, with each lever tagged observable, partly observable, or not observable inside the window.
+2. **Window check.** From a lognormal cycle model: the share of deals opened in the window that close inside it, and the share of window closes that come from pipeline already open on day 0.
+3. **Leading-indicator ladder.** Workflow run, evidence opened, used with the customer, executive meeting held, opportunity created or advanced, deal won. Each rung has a window, a source of truth, and a pre-agreed conversion to the next, so day-90 revenue is labeled projected, not realized.
+4. **Design recommender.** Randomization within seller, seller clusters, or a stepped rollout, each with its power cost and holdout cost. Spillover is written down in both directions with its diagnostic. A fiscal-calendar check flags windows that straddle a quarter end.
+5. **Power and MDE by seeded simulation** for binary and count outcomes, with and without seller clustering, per rung and design, all on one relative window scale. Verdicts read "MDE X; detectable only if the true lift is at least X". New-pipeline wins get an earliest readout month instead.
+6. **What the decision rule does.** The share of simulated proofs that end Convert, Extend, or Stop when the tool does nothing and when the hypothesized lift is real, using the estimator and interval the readout must use.
+7. **Null-effect panel.** When the tool does nothing, how big a lift does touched versus untouched still report? The number comes from the sibling repository `backcast`; until it is imported the panel says the result is pending import.
+8. **Assignment file** with a balance table, built in the browser.
+9. **Day-0 freeze checklist**, so nobody re-baselines later.
+10. **Decision rule** written before day 0: Convert, Extend, or Stop, with guardrails, kill criteria, and validity flags. `decide()` applies it to a filled readout and refuses one whose metric set, design, or estimator does not match.
+
+## Limits
+
+- Outputs depend entirely on the inputs. Every input is an ASSUMPTION until the customer's own history replaces it.
+- Hypothesized lifts are round ASSUMPTION values. A verdict says which true lift would be detectable; it does not say the lift will happen.
+- Spillover is a known bias in both directions: shared knowledge pushes the measured lift toward zero, shifted seller attention pushes it upward. The charter names the diagnostic; it cannot remove the bias.
+- Hawthorne effects: sellers who know they are in a proof behave differently in both arms.
+- Quarter-end pull-forward distorts stage movement near a quarter end; the fiscal check flags it but does not model it.
+- The simulation assumes equal-sized sellers, one seller heterogeneity (stated as an ICC at the primary metric and held fixed for every rung and month), and a constant relative lift. Real books are lumpier, which often costs power.
+- Conversions between rungs are agreements, not estimates this repository can check.
+
+## Method
+
+Power is computed by simulation because the closed form fails once accounts are nested in sellers. With a few dozen sellers a cluster-level test has few degrees of freedom; the design-effect shortcut assumes many equal clusters; and the within-seller and stepped analyses have no simple formula. The simulation draws a seller effect (a Beta seller probability for binary outcomes, a Gamma seller multiplier for counts, optional negative binomial overdispersion), analyzes each design the way it would be analyzed at readout, and finds the MDE by bisection with common random numbers. In the unclustered case it is tested against the closed-form Wald z power (see the table in the results block). Details: [docs/METHOD.md](docs/METHOD.md). Spec checks and corrections: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+## Privacy
+
+The page runs entirely in your browser. Pasted YAML and account lists are parsed in the page and never sent anywhere; the page's content security policy sets `connect-src 'none'`, and a test checks that the page code contains no network APIs. Do not commit real account lists to this repository: `.gitignore` ignores every CSV except the SYNTHETIC examples, and `data/private/`, `data/user/`, `out/`, and `.env` files.
+
+## Data and licenses
+
+No external dataset is used. See [DATA_LICENSES.md](DATA_LICENSES.md). Code is MIT ([LICENSE](LICENSE)). The built page carries the ISC notice of the one bundled dependency, `yaml`.
+
 ## Code
 
 TypeScript on Node 26 (run directly through Node's type stripping), Vite for the single-file static site, Vitest for tests. No runtime services, no network, no language model.
@@ -122,64 +157,31 @@ src/model/     schema.ts (inputs and defaults), velocity.ts, window.ts, ladder.t
                fiscal.ts, power.ts (simulation), power.worker.ts, charter.ts (assembles the model),
                assign.ts (seeded stratified assignment, balance table), freeze.ts, decision.ts,
                nullEffect.ts, rng.ts, stats.ts, sha256.ts, csv.ts
-src/charter/   render.ts (the charter), readout.ts (the day-90 template), charts.ts (SVG),
-               print.css (one Letter page for page 1)
+src/charter/   render.ts (the charter), markdown.ts (page 1 as Markdown), readout.ts (the day-90
+               template), charts.ts (SVG), print.css (one Letter page for page 1)
 src/ui/        App.ts (the live page), sliders.ts, powerClient.ts (Web Worker with fallback)
-src/node/      files, results, drift, and import helpers (Node only)
+src/node/      files, results, drift, fingerprint, and import helpers (Node only)
 cli/           render-charter.ts: renders the same charter from YAML
 scripts/       results.ts, check-drift.ts, import-null-effect.ts, check-licenses.ts
 scenarios/     velocity_example.yaml (ASSUMPTION), SYNTHETIC_enterprise.yaml
 schemas/       charter.schema.json, null_effect.schema.json
 data/          examples/SYNTHETIC_accounts.csv, FIXTURE/ (test placeholder), SYNTHETIC/ (imports)
-charters/      the committed charters (MEASURED numbers)
+charters/      the committed charters (MEASURED numbers), HTML and Markdown
 site/          the committed static page (one HTML file) and its build fingerprint
 ```
 
-Commands (`make ci` runs the CI set offline):
+Commands (`make ci` runs the CI set; no data is fetched, and `npm ci` needs the npm registry or a warm cache):
 
 ```
 npm ci                      # install from package-lock.json
 npm run dev                 # live page with reload
-npm test                    # unit, flow, accessibility, hygiene, and drift tests
+npm test                    # unit, flow, accessibility, hygiene, and quick drift tests
 npm run render              # render both scenarios to .tmp/charters (ILLUSTRATIVE)
 npm run results             # recompute MEASURED numbers: RESULTS.md, README block, charters/
-npm run build               # rebuild site/ (commit it; CI checks its fingerprint)
+npm run build               # rebuild site/ (commit it; CI checks its fingerprint and bytes)
 npm run import              # copy backcast's null-effect export, with a provenance stamp
 npm run check:drift         # README == RESULTS.md == fresh run; charters and site current
 npm run licenses            # every dependency permissive
 ```
 
-Write your own scenario as YAML (see [`schemas/charter.schema.json`](schemas/charter.schema.json); any field you leave out takes a documented default and is listed on the charter as defaulted), then `node cli/render-charter.ts my.yaml --out out/`.
-
-## What the charter computes
-
-1. **Velocity decomposition.** Opportunities x win rate x deal size / cycle length, target over baseline, with each lever tagged observable, partly observable, or not observable inside the window.
-2. **Window check.** From a lognormal cycle model: the share of deals opened in the window that close inside it, and the share of window closes that come from pipeline already open on day 0.
-3. **Leading-indicator ladder.** Workflow run, evidence opened, used with the customer, executive meeting held, opportunity created or advanced, deal won. Each rung has a window, a source of truth, and a pre-agreed conversion to the next, so day-90 revenue is labeled projected, not realized.
-4. **Design recommender.** Randomization within seller, seller clusters, or a stepped rollout, each with its power cost and holdout cost. Spillover is written down in both directions with its diagnostic. A fiscal-calendar check flags windows that straddle a quarter end.
-5. **Power and MDE by seeded simulation** for binary and count outcomes, with and without seller clustering, per rung and design. New-pipeline wins get an earliest readout month instead.
-6. **Null-effect panel.** When the tool does nothing, how big a lift does touched versus untouched still report? The number comes from the sibling repository `backcast`; until it is imported the panel says "pending import".
-7. **Assignment file** with a balance table, built in the browser.
-8. **Day-0 freeze checklist**, so nobody re-baselines later.
-9. **Decision rule** written before day 0: Convert, Extend, or Stop, with guardrails and kill criteria. `decide()` applies it to a filled readout and refuses one whose metric set does not match.
-
-## Limits
-
-- Outputs depend entirely on the inputs. Every input is an ASSUMPTION until the customer's own history replaces it.
-- Spillover is a known bias in both directions: shared knowledge pushes the measured lift toward zero, shifted seller attention pushes it upward. The charter names the diagnostic; it cannot remove the bias.
-- Hawthorne effects: sellers who know they are in a proof behave differently in both arms.
-- Quarter-end pull-forward distorts stage movement near a quarter end; the fiscal check flags it but does not model it.
-- The simulation assumes equal-sized sellers, a common seller-level ICC, and a constant relative lift. Real books are lumpier, which usually costs power.
-- Conversions between rungs are agreements, not estimates this repository can check.
-
-## Method
-
-Power is computed by simulation because the closed form fails once accounts are nested in sellers. With a few dozen sellers a cluster-level test has few degrees of freedom; the design-effect shortcut assumes many equal clusters; and the within-seller and stepped analyses have no simple formula. The simulation draws a seller effect with the stated ICC (a Beta seller probability for binary outcomes, a Gamma seller multiplier for counts, optional negative binomial overdispersion), analyzes each design the way it would be analyzed at readout, and finds the MDE by bisection with common random numbers. In the unclustered case it is tested against the closed-form Wald z power (see the table in the results block). Details: [docs/METHOD.md](docs/METHOD.md). Spec checks and corrections: [docs/VERIFICATION.md](docs/VERIFICATION.md).
-
-## Privacy
-
-The page runs entirely in your browser. Pasted YAML and account lists are parsed in the page and never sent anywhere; the page's content security policy sets `connect-src 'none'`, and a test checks that the page code contains no network APIs. Do not commit real account lists to this repository; `.gitignore` keeps `data/private/` and `data/user/` out.
-
-## Data and licenses
-
-No external dataset is used. See [DATA_LICENSES.md](DATA_LICENSES.md). Code is MIT ([LICENSE](LICENSE)).
+Write your own scenario as YAML (see [`schemas/charter.schema.json`](schemas/charter.schema.json); any field you leave out takes a documented default and is listed on the charter as defaulted), then `node cli/render-charter.ts my.yaml --out .tmp/out`.

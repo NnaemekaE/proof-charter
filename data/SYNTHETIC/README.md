@@ -6,5 +6,11 @@
   repository backcast, read from a commit (not a working tree). SYNTHETIC.
 - `null_effect.provenance.json`: producer repo, producer git SHA, file sha256, and import time.
 
-Until both exist, the null-effect panel shows "pending import". The schema-valid placeholder in
-`data/FIXTURE/` is used by tests only and is never shown as a result.
+Until both exist, the null-effect panel says the result is pending import. The schema-valid
+placeholder in `data/FIXTURE/` is used by tests only and is never shown as a result. The schema
+requires `label: SYNTHETIC` and `is_synthetic: true`, so the hand-written FIXTURE carries both
+even though no generator produced it.
+
+The producer defines `ci_low` and `ci_high` in `params.interval_definition`. For backcast they
+are percentiles of the per-run lift (a spread of runs, not a confidence interval of the mean),
+and the panel prints that definition next to the numbers.

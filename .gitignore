@@ -5,8 +5,12 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
-# A user's own account CSVs stay local. Never commit them.
+out/
+.env
+.env.*
+# A user's own account lists and CRM exports stay local. Never commit them. Every CSV is
+# ignored except the SYNTHETIC examples; keep your own files under data/private/ or data/user/.
 data/private/
 data/user/
-*.crm.csv
-*_crm_export*.csv
+*.csv
+!data/examples/SYNTHETIC_*.csv

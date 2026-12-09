@@ -1,4 +1,5 @@
-# Thin wrappers around the npm scripts. `make ci` runs what CI runs, offline.
+# Thin wrappers around the npm scripts. `make ci` runs the CI set. No data is fetched; `npm ci`
+# needs the npm registry or a warm cache.
 
 .PHONY: install lint format-check typecheck test build render results import licenses check-drift ci
 
@@ -37,6 +38,6 @@ check-drift:
 
 ci: install lint format-check typecheck test
 	npx vite build --outDir .tmp/site-check --emptyOutDir
-	node cli/render-charter.ts scenarios/velocity_example.yaml scenarios/SYNTHETIC_enterprise.yaml --out .tmp/ci-charters
+	node cli/render-charter.ts scenarios/velocity_example.yaml scenarios/SYNTHETIC_enterprise.yaml --runs 200 --out .tmp/ci-charters
 	npm run check:drift
 	npm run licenses
