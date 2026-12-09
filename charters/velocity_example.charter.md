@@ -1,6 +1,6 @@
 # Proof-of-value charter: Pre-meeting account brief (v1)
 
-`DRAFT v0.1` · `SYNTHETIC team: population and ladder are documented defaults` · `ASSUMPTION inputs` · `MEASURED: power and MDE, seed 20270104, 2,000 runs, code e1087b4, 2026-12-09T06:37:00Z` · `NOT A CLAIM`
+`DRAFT v0.1` · `SYNTHETIC team: population and ladder are documented defaults` · `ASSUMPTION inputs` · `MEASURED: power and MDE, seed 20270104, 2,000 runs, code 4104d67, 2026-12-09T07:27:02Z` · `NOT A CLAIM`
 
 An illustrative velocity example. This page fixes, before day 0, what the proof will be judged on, by whom, and which result means stop. The printable page with its annex is [velocity_example.charter.html](velocity_example.charter.html) (download it and open it in a browser).
 
@@ -33,7 +33,7 @@ Revenue on this page is projected through the pre-agreed conversions, never real
 
 ## 3. Why a control: the null-effect panel
 
-Result pending import from backcast: when the tool does nothing, how big a lift does touched versus untouched report? The SYNTHETIC generator output has not been imported yet.
+When the tool does nothing, touched versus untouched still reports an average relative lift of +33.0% (touched win rate divided by untouched, minus 1: a relative lift, not percentage points). Range -9.4% to +102.7%: 2.5th and 97.5th percentiles of the per-run lift across runs; 30 accounts, 200 runs. SYNTHETIC, imported from backcast 41e07be (generator d017e6c). A control arm removes this bias; a touched versus untouched comparison does not.
 
 ## 4. Decision rule, written before day 0
 

@@ -258,7 +258,7 @@
 <body>
 <article class="charter">
 <section class="page page-1" aria-label="Charter, page 1">
-<div class="chips"><span class="chip chip-neutral">DRAFT v0.1</span><span class="chip chip-synthetic">SYNTHETIC scenario</span><span class="chip chip-assumption">ASSUMPTION inputs</span><span class="chip chip-measured">MEASURED: power and MDE, seed 20270315, 2,000 runs, code e1087b4, 2026-12-09T06:37:00Z</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
+<div class="chips"><span class="chip chip-neutral">DRAFT v0.1</span><span class="chip chip-synthetic">SYNTHETIC scenario</span><span class="chip chip-assumption">ASSUMPTION inputs</span><span class="chip chip-measured">MEASURED: power and MDE, seed 20270315, 2,000 runs, code 4104d67, 2026-12-09T07:27:02Z</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
 <h1>Proof-of-value charter: Pre-meeting account brief (v1)</h1>
 <p class="lede">SYNTHETIC enterprise team: 800 accounts, 25 sellers. This page fixes, before day 0, what the proof will be judged on, by whom, and which result means stop.</p>
 <table class="facts"><tr>
@@ -293,15 +293,19 @@
 <div class="two-col">
 <div class="col">
 <h2>3. Why a control: the null-effect panel</h2>
-<figure><svg class="chart" role="img" aria-label="SYNTHETIC: naive lift when the true effect is 0: result pending import" viewBox="0 0 320 124" width="320" height="124" xmlns="http://www.w3.org/2000/svg">
-<title>SYNTHETIC: naive lift when the true effect is 0: result pending import</title>
-<text x="0" y="11" font-size="10" font-weight="600" fill="var(--ink, #191919)">SYNTHETIC: naive lift when the true effect is 0</text>
+<figure><svg class="chart" role="img" aria-label="SYNTHETIC: naive relative lift when the true effect is 0; dot: average over runs; whiskers: middle 95% of runs" viewBox="0 0 320 136" width="320" height="136" xmlns="http://www.w3.org/2000/svg">
+<title>SYNTHETIC: naive relative lift when the true effect is 0; dot: average over runs; whiskers: middle 95% of runs</title>
+<text x="0" y="11" font-size="10" font-weight="600" fill="var(--ink, #191919)">SYNTHETIC: naive relative lift when the true effect is 0</text>
 <line x1="16" y1="98" x2="304" y2="98" stroke="var(--axis, #a3a3a3)" stroke-width="1"/>
-<line x1="102.39999999999999" y1="24" x2="102.39999999999999" y2="98" stroke="var(--reference, #191919)" stroke-width="1"/>
-<text x="106.39999999999999" y="32" font-size="10" fill="var(--ink-secondary, #545454)">true effect 0</text>
-<text x="116.39999999999999" y="74" font-size="12" fill="var(--ink, #191919)">Result pending import</text>
-<text x="102.39999999999999" y="114" font-size="10" text-anchor="middle" fill="var(--ink-secondary, #545454)">0%</text>
-</svg><figcaption>Result pending import from backcast: when the tool does nothing, how big a lift does touched versus untouched report? The SYNTHETIC generator output has not been imported yet.</figcaption></figure>
+<line x1="67.8" y1="24" x2="67.8" y2="98" stroke="var(--reference, #191919)" stroke-width="1"/>
+<text x="71.8" y="32" font-size="10" fill="var(--ink-secondary, #545454)">true effect 0</text>
+<line x1="49.2" y1="70" x2="270.8" y2="70" stroke="var(--series, #2370cd)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="133.0" cy="70" r="5" fill="var(--series, #2370cd)" stroke="var(--surface, #ffffff)" stroke-width="2"><title>average relative lift +33.0% (whiskers: middle 95% of runs: -9.4% to +102.7%)</title></circle>
+<text x="133.0" y="60" font-size="11" text-anchor="middle" fill="var(--ink, #191919)">+33.0%</text>
+<text x="16" y="112" font-size="10" fill="var(--ink-secondary, #545454)">-26%</text>
+<text x="304" y="112" font-size="10" text-anchor="end" fill="var(--ink-secondary, #545454)">+120%</text>
+<text x="160" y="128" font-size="9" text-anchor="middle" fill="var(--ink-secondary, #545454)">dot: average over runs; whiskers: middle 95% of runs</text>
+</svg><figcaption>When the tool does nothing, touched versus untouched still reports an average relative lift of +33.0% (touched win rate divided by untouched, minus 1: a relative lift, not percentage points). Range -9.4% to +102.7%: 2.5th and 97.5th percentiles of the per-run lift across runs; 30 accounts, 200 runs. SYNTHETIC, imported from backcast 41e07be (generator d017e6c). A control arm removes this bias; a touched versus untouched comparison does not.</figcaption></figure>
 </div>
 <div class="col">
 <h2>4. Decision rule, written before day 0</h2>

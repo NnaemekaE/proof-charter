@@ -146,7 +146,7 @@ Complete randomization of accounts, two-sided Wald z test, alpha 0.05, seed 1, 4
 
 ### Null-effect panel
 
-Result pending import from backcast (no import yet: `npm run import` reads exports/null_effect.json from a backcast commit).
+SYNTHETIC, imported from backcast commit 41e07bebfda200d8295590ffce786bba7b50e584 (`exports/null_effect.json`, sha256 197a40ab208b821cba3a7fbb7cf1c8ec7f54c2646e8c2a2b4df342ccb74d0319; generator d017e6c8eb4df845f557affc3c870e09dca00afc, seed 1000000): when the true effect is 0, naive touched versus untouched reports an average relative lift of +33.0% (touched win rate divided by untouched, minus 1: a relative lift, not percentage points, as the producer's `params.lift_unit` states); range -9.4% to +102.7% (2.5th and 97.5th percentiles of the per-run lift across runs); 30 accounts, 200 runs.
 <!-- results:end -->
 
 ## What the charter computes
