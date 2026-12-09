@@ -90,6 +90,7 @@ describe('accessibility basics', () => {
       PALETTE.chipSynthetic,
       PALETTE.chipAssumption,
       PALETTE.chipMeasured,
+      PALETTE.chipIllustrative,
       PALETTE.chipNeutral,
       PALETTE.seriesWash,
     ];
@@ -116,11 +117,33 @@ describe('flows', () => {
     expect(app.model()!.input.id).toBe('SYNTHETIC_enterprise');
   });
 
-  it('moving a slider recomputes the charter', async () => {
+  it('shows the answer first: a verdict strip above the inputs', () => {
+    const v = $('#verdict');
+    expect(v.compareDocumentPosition($('#inputs')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(v.textContent).toMatch(/By day 90:/);
+    expect(v.textContent).toMatch(/Which result means stop:/);
+    expect(v.textContent).toMatch(/SYNTHETIC team/);
+  });
+
+  it('labels the live numbers ILLUSTRATIVE, not MEASURED, and opens at the committed run count', () => {
+    const chip = [...root.querySelectorAll('.app-head .chip')].find((c) =>
+      /live numbers/.test(c.textContent ?? ''),
+    )!;
+    expect(chip.className).toContain('chip-illustrative');
+    expect(chip.className).not.toContain('chip-measured');
+    expect($<HTMLSelectElement>('#runs').value).toBe('2000');
+  });
+
+  it('moving a slider recomputes the charter, and print waits for it', async () => {
     const lift = $<HTMLInputElement>('#s-lift');
     lift.value = '0.5';
     lift.dispatchEvent(new Event('input', { bubbles: true }));
+    expect($<HTMLButtonElement>('#print').disabled).toBe(true);
+    expect($<HTMLButtonElement>('#dl-charter').disabled).toBe(true);
+    expect($('#charter-state').textContent).toMatch(/Recomputing/);
     await app.settled();
+    expect($<HTMLButtonElement>('#print').disabled).toBe(false);
+    expect($('#charter-state').textContent).toMatch(/matches the inputs/);
     const m = app.model()!;
     const p = m.input.ladder.find((r) => r.id === m.input.decision_rule.primary_metric)!;
     expect(p.hypothesized_lift).toBe(0.5);
@@ -133,13 +156,32 @@ describe('flows', () => {
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     await app.settled();
     expect(app.model()!.input.id).toBe('velocity_example');
-    expect($('#tiles').textContent).toContain('1.6667');
+    expect($('#tiles').textContent).toContain('1.67x (+67%)');
+    // A built-in scenario opens at its committed run count, so first paint matches RESULTS.md.
+    expect($<HTMLSelectElement>('#runs').value).toBe(String(app.model()!.input.power.runs));
   });
 
   it('a broken YAML paste shows errors and keeps the current charter', () => {
     $<HTMLTextAreaElement>('#yaml').value = 'schema_version: 1\nid: x\n';
     click('#load-yaml');
     expect($('#yaml-errors').textContent).toMatch(/Not loaded/);
+    expect(app.model()!.input.id).toBe('velocity_example');
+  });
+
+  it('a loaded YAML shows as "Custom" in the scenario list', async () => {
+    const yaml = read('scenarios/velocity_example.yaml').replace(
+      /^id: velocity_example$/m,
+      'id: custom_paste',
+    );
+    $<HTMLTextAreaElement>('#yaml').value = yaml;
+    click('#load-yaml');
+    await app.settled();
+    expect(app.model()!.input.id).toBe('custom_paste');
+    expect($<HTMLSelectElement>('#scenario').value).toBe('__custom__');
+    const sel = $<HTMLSelectElement>('#scenario');
+    sel.value = 'velocity_example';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await app.settled();
     expect(app.model()!.input.id).toBe('velocity_example');
   });
 

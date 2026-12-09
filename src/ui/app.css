@@ -3,6 +3,14 @@
 * {
   box-sizing: border-box;
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 body {
   margin: 0;
   font-family:
@@ -60,6 +68,10 @@ body {
 }
 .chip-measured {
   background: var(--chip-measured);
+}
+.chip-illustrative {
+  background: var(--chip-illustrative);
+  border-style: dashed;
 }
 .chip-neutral {
   background: var(--chip-neutral);
@@ -190,10 +202,13 @@ button:disabled {
   gap: 8px;
   margin: 8px 0;
 }
-table.grid {
+#app table.grid {
   border-collapse: collapse;
   margin: 8px 0;
   font-size: 13px;
+}
+#charter-host table.grid {
+  font-size: inherit;
 }
 table.grid th,
 table.grid td {
@@ -209,6 +224,21 @@ table.grid caption {
 #charter-host .charter {
   padding: 8px 0;
 }
+#charter-host[aria-busy='true'] {
+  opacity: 0.45;
+}
+.verdict {
+  border-left: 4px solid var(--series);
+  background: var(--surface);
+  padding: 8px 12px;
+  margin: 12px 0 0;
+}
+.verdict p {
+  margin: 4px 0;
+}
+.links a {
+  color: var(--focus);
+}
 
 @media print {
   body {
@@ -219,6 +249,7 @@ table.grid caption {
     padding: 0;
   }
   .app-head,
+  #verdict,
   #inputs,
   #live,
   #assign,

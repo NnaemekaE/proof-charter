@@ -26,7 +26,13 @@ import {
 import { mdeChart } from '../charter/charts.ts';
 import { esc, groupDigits, num, pct, signedPct } from '../charter/format.ts';
 import { renderReadoutHtml } from '../charter/readout.ts';
-import { renderCharterBody, renderCharterHtml } from '../charter/render.ts';
+import {
+  detectabilitySummary,
+  killText,
+  renderCharterBody,
+  renderCharterHtml,
+  syntheticTeam,
+} from '../charter/render.ts';
 import type { PowerClient } from './powerClient.ts';
 import { readSlider, setSlider, sliderHtml, type SliderSpec } from './sliders.ts';
 
@@ -45,6 +51,8 @@ export interface AppDeps {
   download: (name: string, mime: string, text: string) => void;
   print: () => void;
   debounceMs?: number;
+  /** Links to the committed, MEASURED charters and RESULTS.md (relative to where the page runs). */
+  links?: { label: string; href: string }[];
 }
 
 export interface AppHandle {
@@ -60,6 +68,13 @@ const RUN_OPTIONS = [
   { value: 400, label: 'Quick: 400 runs per evaluation' },
   { value: 2000, label: 'Full: 2,000 runs per evaluation' },
 ];
+
+/** The scenario's committed run count when it is an option, so first paint matches RESULTS.md. */
+export function defaultRuns(input: CharterInput): number {
+  return RUN_OPTIONS.some((o) => o.value === input.power.runs) ? input.power.runs : 2000;
+}
+
+export const CUSTOM_SCENARIO = '__custom__';
 
 interface Overrides {
   accounts: number;
@@ -101,7 +116,7 @@ function sliderSpecs(input: CharterInput, o: Overrides): SliderSpec[] {
     },
     {
       id: 's-icc',
-      label: 'Seller ICC (how alike one seller’s accounts are)',
+      label: `Seller ICC at ${p.id} (how alike one seller’s accounts are; held fixed for every rung)`,
       min: 0,
       max: 0.3,
       step: 0.01,
@@ -138,7 +153,7 @@ function overridesFrom(input: CharterInput): Overrides {
     primaryBaseline: p.baseline_per_account ?? 0.5,
     primaryLift: p.hypothesized_lift ?? input.decision_rule.convert_min_lift,
     design: input.design.choice,
-    runs: 400,
+    runs: defaultRuns(input),
     seed: input.power.seed,
   };
 }
@@ -167,9 +182,15 @@ function optionList(options: { value: string; label: string }[], selected: strin
 
 function shell(deps: AppDeps): string {
   const scen = optionList(
-    deps.scenarios.map((s) => ({ value: s.id, label: s.label })),
+    [
+      ...deps.scenarios.map((s) => ({ value: s.id, label: s.label })),
+      { value: CUSTOM_SCENARIO, label: 'Custom (loaded YAML)' },
+    ],
     deps.scenarios[0]?.id ?? '',
   );
+  const links = deps.links?.length
+    ? `<p class="links">The committed charters, with MEASURED numbers: ${deps.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ')}.</p>`
+    : '';
   const designs = optionList(
     [
       { value: 'auto', label: 'Recommended by the rules' },
@@ -185,7 +206,9 @@ function shell(deps: AppDeps): string {
 <p class="eyebrow">proof-charter</p>
 <h1>What will this proof of value be judged on, by whom, and which result means stop?</h1>
 <p class="lede">The one page a CRO and a CFO sign on day 0 of a 90-day AI proof of value: what can move by day 90 and what only later, against which control, with how much power, and which result means stop.</p>
-<div class="chips"><span class="chip chip-synthetic">SYNTHETIC or ASSUMPTION scenarios</span><span class="chip chip-assumption">ASSUMPTION inputs</span><span class="chip chip-measured">ILLUSTRATIVE live numbers</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
+<div class="chips"><span class="chip chip-synthetic">SYNTHETIC teams</span><span class="chip chip-assumption">ASSUMPTION inputs</span><span class="chip chip-illustrative">ILLUSTRATIVE live numbers</span><span class="chip chip-neutral">NOT A CLAIM</span></div>
+<section id="verdict" class="verdict" aria-labelledby="verdict-h" aria-live="polite"><h2 id="verdict-h" class="visually-hidden">The answer for the current inputs</h2><p>Computing the answer for the first scenario...</p></section>
+${links}
 <p class="privacy"><strong>Nothing leaves this page.</strong> Pasted YAML and account lists are read in the browser. The page makes no network requests; its content security policy forbids them.</p>
 </header>
 <main>
@@ -235,12 +258,13 @@ function shell(deps: AppDeps): string {
 <section id="charter-section" class="panel" aria-labelledby="charter-h">
 <h2 id="charter-h">4. The charter</h2>
 <div class="actions">
-<button type="button" id="print">Print the charter</button>
-<button type="button" id="dl-charter">Download the charter (HTML)</button>
-<button type="button" id="dl-readout">Download the day-90 readout (HTML)</button>
-<button type="button" id="dl-template">Download the readout template (JSON)</button>
+<button type="button" id="print" disabled>Print the charter</button>
+<button type="button" id="dl-charter" disabled>Download the charter (HTML)</button>
+<button type="button" id="dl-readout" disabled>Download the day-90 readout (HTML)</button>
+<button type="button" id="dl-template" disabled>Download the readout template (JSON)</button>
 </div>
-<div id="charter-host"></div>
+<p id="charter-state" class="note" aria-live="polite">Computing the charter...</p>
+<div id="charter-host" aria-busy="true"></div>
 </section>
 </main>`;
 }
@@ -257,10 +281,13 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
   let generation = 0;
   let settledPromise: Promise<void> = Promise.resolve();
   let lastAssign: { csv: string; name: string } | null = null;
+  let isCustom = false;
 
-  const setScenario = (input: CharterInput, defaulted: string[]): void => {
+  const setScenario = (input: CharterInput, defaulted: string[], custom = false): void => {
     base = { input, defaulted };
+    isCustom = custom;
     overrides = overridesFrom(input);
+    $<HTMLSelectElement>('#scenario').value = custom ? CUSTOM_SCENARIO : input.id;
     $<HTMLInputElement>('#seed').value = String(overrides.seed);
     $<HTMLSelectElement>('#design').value = overrides.design;
     $<HTMLSelectElement>('#runs').value = String(overrides.runs);
@@ -278,8 +305,12 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
 
   const drawTiles = (input: CharterInput): void => {
     const s = computeStatic(input, base.defaulted);
+    const r = s.velocity.ratio;
     const tiles = [
-      { label: 'Velocity ratio, target over baseline', value: num(s.velocity.ratio, 4) },
+      {
+        label: 'Velocity ratio, target over baseline',
+        value: `${num(r, 2)}x (${signedPct(r - 1)})`,
+      },
       {
         label: `Deals opened in the window that close inside it`,
         value: pct(s.windowBaseline.shareNewClosingInWindow),
@@ -301,15 +332,47 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
       .join('');
   };
 
+  const charterButtons = ['#print', '#dl-charter', '#dl-readout', '#dl-template'];
+  const setBusy = (busy: boolean): void => {
+    for (const id of charterButtons) $<HTMLButtonElement>(id).disabled = busy || model === null;
+    $('#charter-host').setAttribute('aria-busy', busy ? 'true' : 'false');
+    $('#charter-state').textContent = busy
+      ? model
+        ? 'Recomputing: the charter below still shows the previous inputs. Print and downloads wait until it is current.'
+        : 'Computing the charter...'
+      : 'The charter below matches the inputs above.';
+  };
+
+  const drawVerdict = (m: CharterModel): void => {
+    const s = detectabilitySummary(m);
+    const w = m.input.proof.window_days;
+    const stop = m.input.kill_criteria.filter((k) => k.action === 'stop');
+    const lines = [
+      `<p><strong>${esc(m.input.title)}</strong> (${esc(syntheticTeam(m) ? 'SYNTHETIC team' : 'ASSUMPTION inputs')}, ILLUSTRATIVE numbers, ${esc(DESIGN_NAMES[m.recommendation.chosen])}).</p>`,
+      `<p><strong>By day ${w}:</strong> ${s.detectable.length ? esc(s.detectable.join('; ')) : 'no compared rung has an MDE at or below its hypothesized lift'}.</p>`,
+      s.underpowered.length
+        ? `<p><strong>Underpowered at the hypothesized lift:</strong> ${esc(s.underpowered.join('; '))}.</p>`
+        : '',
+      s.later.length ? `<p><strong>Later:</strong> ${esc(s.later.join('; '))}.</p>` : '',
+      `<p><strong>Which result means stop:</strong> a primary-metric lift below ${signedPct(m.input.decision_rule.extend_min_lift)}, or below the Convert bar with no extension left${stop.length ? `, or a kill criterion: ${esc(stop.map((k) => killText(k)).join(' '))}` : '.'}</p>`,
+    ];
+    $('#verdict').innerHTML =
+      `<h2 id="verdict-h" class="visually-hidden">The answer for the current inputs</h2>${lines.join('')}`;
+  };
+
   const draw = (input: CharterInput, power: PowerTable): void => {
     model = assembleCharter(computeStatic(input, base.defaulted), power);
-    $('#mde-chart').innerHTML = mdeChart(power, input);
+    $('#mde-chart').innerHTML = mdeChart(power, input, {
+      inputs: syntheticTeam(model) ? 'SYNTHETIC' : 'ASSUMPTION',
+      numbers: 'ILLUSTRATIVE',
+    });
     $('#charter-host').innerHTML = renderCharterBody(model, {
       css: deps.css,
       nullEffect: deps.nullEffect,
       numbersLabel: 'ILLUSTRATIVE',
       numbersNote: LIVE_NOTE,
     });
+    drawVerdict(model);
     const ad = $<HTMLSelectElement>('#assign-design');
     if (!ad.dataset['touched']) ad.value = model.recommendation.chosen;
   };
@@ -320,9 +383,14 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
     const status = $('#status');
     if (errors.length) {
       status.textContent = `Inputs not valid: ${errors.join('; ')}`;
+      setBusy(true);
+      $('#charter-host').setAttribute('aria-busy', 'false');
+      $('#charter-state').textContent =
+        'Inputs not valid: the charter below is from the last valid inputs. Print and downloads wait until the inputs are valid.';
       return Promise.resolve();
     }
     drawTiles(input);
+    setBusy(true);
     status.textContent = `Computing power in a ${deps.power.mode()} (seed ${input.power.seed}, ${groupDigits(overrides.runs)} runs per evaluation)...`;
     return deps.power
       .compute(input, overrides.runs, input.power.seed, (d, t) => {
@@ -332,16 +400,23 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
       .then((table) => {
         if (gen !== generation) return;
         draw(input, table);
+        setBusy(false);
         status.textContent = `Power computed in a ${deps.power.mode()}: seed ${table.seed}, ${groupDigits(table.runs)} runs per evaluation.`;
       })
       .catch((e: Error) => {
         if (gen !== generation || e.message === 'superseded') return;
+        setBusy(false);
+        $('#charter-state').textContent =
+          'The charter below is from the last inputs that computed; the current inputs failed.';
         status.textContent = `Power computation failed: ${e.message}`;
       });
   };
 
   function schedule(ms: number): void {
     if (timer) clearTimeout(timer);
+    // The charter on screen no longer matches the inputs from this moment, not from when the
+    // debounced computation starts.
+    setBusy(true);
     settledPromise = new Promise<void>((resolve) => {
       timer = setTimeout(() => {
         timer = null;
@@ -354,7 +429,11 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
   $<HTMLSelectElement>('#scenario').addEventListener('change', (ev) => {
     const id = (ev.target as HTMLSelectElement).value;
     const src = deps.scenarios.find((s) => s.id === id);
-    if (!src) return;
+    if (!src) {
+      // "Custom" is selected by loading YAML, not chosen directly: keep the current inputs.
+      $<HTMLSelectElement>('#scenario').value = isCustom ? CUSTOM_SCENARIO : base.input.id;
+      return;
+    }
     const res = loadScenarioText(src.yaml);
     if (res.ok) setScenario(res.value, res.defaulted);
   });
@@ -392,7 +471,7 @@ export function mountApp(root: HTMLElement, deps: AppDeps): AppHandle {
       return;
     }
     box.textContent = `Loaded ${res.value.id}. ${res.defaulted.length} field(s) came from the documented defaults.`;
-    setScenario(res.value, res.defaulted);
+    setScenario(res.value, res.defaulted, true);
   });
 
   // Assignment tool.
@@ -448,7 +527,9 @@ ${bal.sellersSplit ? `<p>Sellers with accounts in both arms: ${bal.sellersSplit.
   });
 
   // Charter actions.
-  $('#print').addEventListener('click', () => deps.print());
+  $('#print').addEventListener('click', () => {
+    if (model && $('#charter-host').getAttribute('aria-busy') !== 'true') deps.print();
+  });
   $('#dl-charter').addEventListener('click', () => {
     if (!model) return;
     deps.download(

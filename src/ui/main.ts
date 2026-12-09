@@ -41,6 +41,10 @@ function download(name: string, mime: string, text: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Links to the committed MEASURED charters: next to site/ in a clone (file://), or staged beside
+// the page when it is published.
+const prefix = location.protocol === 'file:' ? '../' : '';
+
 mountApp(document.getElementById('app')!, {
   scenarios: [
     {
@@ -60,4 +64,12 @@ mountApp(document.getElementById('app')!, {
   power: createPowerClient(() => new PowerWorker()),
   download,
   print: () => window.print(),
+  links: [
+    {
+      label: 'SYNTHETIC enterprise charter',
+      href: `${prefix}charters/SYNTHETIC_enterprise.charter.html`,
+    },
+    { label: 'velocity example charter', href: `${prefix}charters/velocity_example.charter.html` },
+    { label: 'RESULTS.md', href: `${prefix}RESULTS.md` },
+  ],
 });

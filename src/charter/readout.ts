@@ -3,9 +3,10 @@
 
 import type { CharterModel } from '../model/charter.ts';
 import { addDays } from '../model/fiscal.ts';
+import { DESIGN_NAMES } from '../model/design.ts';
 import { esc, money, signedPct } from './format.ts';
 import { paletteCss } from './palette.ts';
-import { ENGINE_VERSION } from './render.ts';
+import { ENGINE_VERSION, killText } from './render.ts';
 
 export function renderReadoutBody(model: CharterModel): string {
   const input = model.input;
@@ -36,10 +37,14 @@ export function renderReadoutBody(model: CharterModel): string {
     )
     .join('\n');
   const killRows = input.kill_criteria
-    .map(
-      (k) =>
-        `<tr><td><code>${esc(k.id)}</code></td><td>${esc(k.description)}</td><td>${k.direction === 'abs_above' ? '|value| above' : k.direction} ${esc(String(k.threshold))} ${esc(k.unit)}</td>${blank}${blank}</tr>`,
-    )
+    .map((k) => {
+      const limit = `${k.direction === 'abs_above' ? '|value| above' : k.direction} ${esc(String(k.threshold))} ${esc(k.unit)}${k.consecutive_readings > 1 ? `, ${k.consecutive_readings} weekly readings in a row` : ''}`;
+      const observed =
+        k.consecutive_readings > 1
+          ? '<td class="blank">weekly readings, oldest first:</td>'
+          : blank;
+      return `<tr><td><code>${esc(k.id)}</code> (${k.action === 'flag' ? 'validity flag' : 'kill'})</td><td>${esc(killText(k).slice(k.id.length + 1))}</td><td>${limit}</td>${observed}<td class="blank"></td></tr>`;
+    })
     .join('\n');
   const primaryRow = model.ladder.find((r) => r.rung.id === rule.primary_metric);
   const perUnit = primaryRow?.projectedRevenuePerUnit;
@@ -47,7 +52,8 @@ export function renderReadoutBody(model: CharterModel): string {
 <section class="page page-1" aria-label="Day ${w} readout template">
 <div class="chips"><span class="chip chip-neutral">TEMPLATE: filled in on day ${w}</span>${input.is_synthetic ? '<span class="chip chip-synthetic">SYNTHETIC scenario</span>' : ''}<span class="chip chip-neutral">NOT A CLAIM</span></div>
 <h1>Day-${w} readout: ${esc(input.workflow.name)} (${esc(input.workflow.version)})</h1>
-<p class="lede">Charter <code>${esc(input.id)}</code>. Metric-set fingerprint <code>${model.fingerprint}</code>. A readout with a different fingerprint, primary metric, or metric list is rejected (<code>checkReadout</code>). Readout date ${addDays(input.proof.day0, w)}.</p>
+<p class="lede">Charter <code>${esc(input.id)}</code>. Metric-set fingerprint <code>${model.fingerprint}</code>. A readout with a different fingerprint, primary metric, metric list, design, or estimator is rejected (<code>checkReadout</code>). Day 0 ${input.proof.day0}; readout date ${addDays(input.proof.day0, w)}.</p>
+<p><strong>Analysis, fixed on day 0.</strong> Design: ${esc(DESIGN_NAMES[t.analysis.design])}. Estimator: ${esc(t.analysis.estimator)} Interval: ${Math.round(100 * t.ci_level)}%, ${esc(t.analysis.interval_method)}</p>
 <h2>1. Compared metrics (treated against control)</h2>
 <table class="grid"><thead><tr><th>Metric id</th><th>Name</th><th>Window</th><th>Treated mean</th><th>Control mean</th><th>Relative lift</th><th>${Math.round(100 * t.ci_level)}% interval low</th><th>High</th><th>n treated</th><th>n control</th></tr></thead><tbody>
 ${metricRows}
@@ -57,7 +63,7 @@ ${metricRows}
 ${adoptionRows}
 </tbody></table>
 <h2>3. Guardrails and kill criteria</h2>
-<table class="grid"><thead><tr><th>Id</th><th>What</th><th>Limit</th><th>Observed</th><th>Breached (yes or no)</th></tr></thead><tbody>
+<table class="grid"><thead><tr><th>Id</th><th>What</th><th>Limit</th><th>Observed</th><th>Met (yes or no)</th></tr></thead><tbody>
 ${guardRows}
 ${killRows}
 </tbody></table>
@@ -67,7 +73,7 @@ ${killRows}
 <ul class="rule">
 <li><strong>Convert</strong>: lift at least ${signedPct(rule.convert_min_lift)}, interval lower bound above 0, no guardrail breached.</li>
 <li><strong>Extend</strong> ${rule.extension_days} days: lift at least ${signedPct(rule.extend_min_lift)}, or a guardrail breached, with an extension left (at most ${rule.max_extensions}).</li>
-<li><strong>Stop</strong>: otherwise, or any kill criterion met.</li>
+<li><strong>Stop</strong>: otherwise, or any kill criterion met. A validity flag blocks Convert (Extend if an extension is left, otherwise Stop) and never stops the proof on its own.</li>
 </ul>
 <p class="decision">Verdict (circle one): Convert / Extend / Stop</p>
 <div class="sigs">

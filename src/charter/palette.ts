@@ -15,6 +15,7 @@ export const PALETTE = {
   chipSynthetic: '#fff1db',
   chipAssumption: '#eef3fb',
   chipMeasured: '#e8f5ea',
+  chipIllustrative: '#f3eefb',
   chipNeutral: '#f0f0f0',
   border: '#c8c8c8',
 } as const;
