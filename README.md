@@ -18,7 +18,7 @@ The matching day-90 readout is [`charters/SYNTHETIC_enterprise.readout.html`](ch
 |---|---|
 | MEASURED | Simulation outputs (power, MDE, and what the decision rule does) produced by `npm run results`, with seed, code SHA, and UTC time on each committed charter and in [RESULTS.md](RESULTS.md). Closed-form columns are arithmetic, not MEASURED. Nothing else is MEASURED. |
 | SYNTHETIC | Generated data or a result on generated data: the enterprise scenario, the made-up team behind the velocity example, the sample account list, and the null-effect panel (imported from backcast). Files carry SYNTHETIC in their names. |
-| ASSUMPTION | Every input: funnel, cycle model, ICC, conversions, hypothesized lifts, thresholds. The velocity example is an ASSUMPTION scenario: its numbers (win rate 21% to 25%, cycle 7 to 5 months) follow a public illustrative velocity example and are not attributed here; its team comes from the defaults, so its charter also carries a SYNTHETIC team label. |
+| ASSUMPTION | Every input: funnel, cycle model, ICC, conversions, hypothesized lifts, thresholds. The velocity example is an ASSUMPTION scenario: its numbers (win rate 21% to 25%, cycle 7 to 5 months) follow a public illustrative velocity example; its team comes from the defaults, so its charter also carries a SYNTHETIC team label. |
 | ILLUSTRATIVE | Numbers computed live on the page or by `render-charter`. They are not committed results. |
 | DRAFT v0.1 | The charter format itself. Both sides review it before anyone signs. |
 | NOT A CLAIM | No statement about any vendor's product, process, or terms. |
